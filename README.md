@@ -1,71 +1,91 @@
-# Parkour & Fight – komunitní mapy
+# Parkour & Fight – community maps
 
-Veřejné mapy parkourových hřišť pro hru Parkour & Fight. Každá mapa je jedna složka v `maps/`. Repozitář obsahuje i předpřipravenou hru (`sdk/`), takže mapu vyvineš, zahraješ si ji a otestuješ bez přístupu ke zdrojovým kódům hry.
+Public maps of real parkour parks for the game Parkour & Fight. Each map is one folder in `maps/`. The repository also contains a prebuilt game (`sdk/`), so you can develop a map, play it and test it without access to the game's source code.
 
-| Mapa | Místo | Typ | Složka |
+## Czech Republic
+
+| Map | Place | Type | Folder |
 | --- | --- | --- | --- |
-| Labská kotlina | Hradec Králové | vlastní svět s řekou, mostem Hučák a plaváním | [`maps/hradec-labska-kotlina`](maps/hradec-labska-kotlina) |
-| Výstaviště | Praha 7 | hřiště `defineCourt` s věžemi a odrazovými deskami | [`maps/praha-vystaviste`](maps/praha-vystaviste) |
-| Žlutý kopec | Brno | hřiště `defineCourt` s bloky z 3D tisku | [`maps/brno-zluty-kopec`](maps/brno-zluty-kopec) |
+| Labská kotlina | Hradec Králové | custom world with a river, the Hučák bridge and swimming | [`maps/hradec-labska-kotlina`](maps/hradec-labska-kotlina) |
+| Výstaviště | Prague 7 | `defineCourt` playground with towers and launch pads | [`maps/praha-vystaviste`](maps/praha-vystaviste) |
+| Žlutý kopec | Brno | `defineCourt` playground with 3D-printed blocks | [`maps/brno-zluty-kopec`](maps/brno-zluty-kopec) |
+| Krašovská | Plzeň | the largest parkour park in the Czech Republic (about 600 m²), concrete cubes and oak and acacia wood | [`maps/plzen-krasovska`](maps/plzen-krasovska) |
+| Nový rybník | Příbram | the largest Dash parkour park in the Czech Republic, on a rubber surface | [`maps/pribram-novy-rybnik`](maps/pribram-novy-rybnik) |
+| Kupeckého | Prague 11, Jižní Město | parkour park made of 14 blocks of 3D-printed concrete (2021) | [`maps/praha-jizni-mesto`](maps/praha-jizni-mesto) |
 
-Vzorové mapy pro začátek jsou v [`templates/`](templates):
+## Europe and the world
 
-- [`templates/hriste`](templates/hriste/index.ts) popisuje skutečné hřiště jen daty: změřené prvky, číslovanou trasu, barvy a budovu za plotem. Tak vznikly mapy Prahy a Brna.
-- [`templates/vlastni-svet`](templates/vlastni-svet/index.ts) staví celou scénu přímo z API: dlažbu, kašnu, domy, vlastní plánek a text v HUD. Tak vznikla Labská kotlina.
+| Map | Place | Type | Folder |
+| --- | --- | --- | --- |
+| Dame du Lac | Évry-Courcouronnes, France | the cradle of parkour by the 17 m climbing sculpture near Lisses | [`maps/evry-dame-du-lac`](maps/evry-dame-du-lac) |
+| LEAP Parkour Park | London, United Kingdom | bar scaffolding, concrete blocks and walls in Westbourne Green, about 700 m² | [`maps/londyn-leap`](maps/londyn-leap) |
+| West End Park | Coatbridge, Scotland | the largest parkour park in the UK after its 2014 extension | [`maps/coatbridge-west-end-park`](maps/coatbridge-west-end-park) |
+| StreetDome | Haderslev, Denmark | concrete street-sports landscape next to the 1,500 m² dome | [`maps/haderslev-streetdome`](maps/haderslev-streetdome) |
+| Gerlev | Slagelse, Denmark | the first parkour training facility in Denmark (2007) | [`maps/gerlev-idraetshojskole`](maps/gerlev-idraetshojskole) |
+| Penzer Park | Langley, Canada | the largest outdoor parkour park in Canada, yellow cedar on rubber | [`maps/langley-penzer-park`](maps/langley-penzer-park) |
 
-## Vývoj map s agenty
+Every map's `README.md` links the public sources it was built from and says which dimensions are estimates.
 
-Nové mapy se vyvíjí s AI agentem (Claude Code, Codex a podobně) pomocí skillů ve složce [`.claude/skills/`](.claude/skills). Otevři agenta v kořeni repozitáře a popiš, co chceš, třeba „Vytvoř mapu parkourového hřiště v Komenského sadech v Ostravě“. Agent podle [AGENTS.md](AGENTS.md) použije tyto skilly:
+Starter maps are in [`templates/`](templates):
 
-| Skill | K čemu |
+- [`templates/hriste`](templates/hriste/index.ts) describes a real playground with data only: measured equipment, a numbered route, colours and a building behind the fence. Most maps above were made this way.
+- [`templates/vlastni-svet`](templates/vlastni-svet/index.ts) builds the whole scene directly from the API: paving, a fountain, houses, a custom overhead map and HUD text. Labská kotlina was made this way.
+
+## Developing maps with agents
+
+New maps are developed with an AI agent (Claude Code, Codex and similar) using the skills in [`.claude/skills/`](.claude/skills). Open the agent in the repository root and describe what you want, for example "Create a map of the parkour playground in Komenského sady in Ostrava". Following [AGENTS.md](AGENTS.md), the agent uses these skills:
+
+| Skill | Purpose |
 | --- | --- |
-| [`nova-mapa`](.claude/skills/nova-mapa/SKILL.md) | Založí mapu ze vzoru a vyplní ji podle skutečného místa. |
-| [`navrh-trasy`](.claude/skills/navrh-trasy/SKILL.md) | Navrhne číslovanou trasu a boční trasy, které projdou fyzikou hry. |
-| [`vlastni-svet`](.claude/skills/vlastni-svet/SKILL.md) | Postaví vlastní 3D scénu: terén, budovy, vodu, pohyb hráče, plánek. |
-| [`overeni-mapy`](.claude/skills/overeni-mapy/SKILL.md) | Spustí testy, kontrolu typů a formátu a opraví chyby. |
-| [`sdileni-mapy`](.claude/skills/sdileni-mapy/SKILL.md) | Připraví větev, commit a pull request do tohoto repozitáře. |
+| [`nova-mapa`](.claude/skills/nova-mapa/SKILL.md) | Creates a map from a template and fills it in from a real place. |
+| [`navrh-trasy`](.claude/skills/navrh-trasy/SKILL.md) | Designs a numbered route and side runs that pass the game's physics. |
+| [`vlastni-svet`](.claude/skills/vlastni-svet/SKILL.md) | Builds a custom 3D scene: terrain, buildings, water, player movement, overhead map. |
+| [`overeni-mapy`](.claude/skills/overeni-mapy/SKILL.md) | Runs the tests and the type and format checks, and fixes errors. |
+| [`sdileni-mapy`](.claude/skills/sdileni-mapy/SKILL.md) | Prepares a branch, a commit and a pull request to this repository. |
 
-## Rychlý start bez agenta
+The skills, the in-game texts and the rest of the documentation are in Czech.
 
-Potřebuješ Node.js 24 a pnpm 11.
+## Quick start without an agent
+
+You need Node.js 24 and pnpm 11.
 
 ```sh
 git clone https://github.com/sqn-sources/parkour-fight-maps.git
 cd parkour-fight-maps
 pnpm install
-pnpm new moje-hriste      # vytvoří local-maps/moje-hriste ze vzoru
-pnpm dev                  # otevře hru, mapa je v Parkour Maps
-pnpm test                 # ověří trasu, hrazdy, boty, plánek a spawn místa
-pnpm check                # typy a formát
+pnpm new my-playground    # creates local-maps/my-playground from the template
+pnpm dev                  # opens the game, the map is under Parkour Maps
+pnpm test                 # checks the route, bars, bots, overhead map and spawn spots
+pnpm check                # types and formatting
 ```
 
-Mapa v `local-maps/` zůstane jen u tebe, git ji ignoruje. Když ji chceš sdílet, přesuň ji do `maps/` a pošli pull request podle [CONTRIBUTING.md](CONTRIBUTING.md). Vzorové mapy uvidíš ve hře s adresou `http://localhost:5173/?vzory`.
+A map in `local-maps/` stays on your machine only, git ignores it. When you want to share it, move it to `maps/` and open a pull request as described in [CONTRIBUTING.md](CONTRIBUTING.md). The starter maps are visible in the game at `http://localhost:5173/?vzory`.
 
-## Struktura
+## Structure
 
 ```
-maps/<mapa>/
-  index.ts          výchozí export: defineCourt({...}) nebo defineMap({...})
-  map.test.mjs      volitelné testy jen pro tuto mapu
-  README.md         odkud hřiště je a jak bylo změřené
-templates/          vzorové mapy pro pnpm new
-sdk/                předpřipravená hra a API #sdk (needitovat, aktualizuje tým hry), licence v THIRD_PARTY_NOTICES.txt
-dev/main.ts         spustí hru s mapami z tohoto repozitáře
-tests/              společné testy pro všechny mapy
-docs/map-api.md     popis API pro mapy
-.claude/skills/     skilly pro agenty
+maps/<map>/
+  index.ts          default export: defineCourt({...}) or defineMap({...})
+  map.test.mjs      optional tests for this map only
+  README.md         where the playground is and how it was measured
+templates/          starter maps for pnpm new
+sdk/                prebuilt game and the #sdk API (do not edit, updated by the game team), licences in THIRD_PARTY_NOTICES.txt
+dev/main.ts         runs the game with the maps from this repository
+tests/              shared tests for all maps
+docs/map-api.md     description of the map API
+.claude/skills/     skills for agents
 ```
 
-Mapa importuje jen `#sdk` (soubory v `sdk/`) a knihovnu `three`. Tým hry sdílené mapy z `maps/` zabuduje do vydané hry.
+A map imports only `#sdk` (the files in `sdk/`) and the `three` library. The game team builds the shared maps from `maps/` into the released game.
 
-## Dokumentace
+## Documentation
 
-- [CONTRIBUTING.md](CONTRIBUTING.md) – vývoj mapy krok za krokem, pravidla a sdílení
-- [docs/map-api.md](docs/map-api.md) – `defineCourt`, `defineMap` a pomocné funkce `#sdk`
-- [AGENTS.md](AGENTS.md) – pravidla pro AI agenty
+- [CONTRIBUTING.md](CONTRIBUTING.md) – developing a map step by step, rules and sharing
+- [docs/map-api.md](docs/map-api.md) – `defineCourt`, `defineMap` and the `#sdk` helper functions
+- [AGENTS.md](AGENTS.md) – rules for AI agents
 
 ## Licence
 
-- Mapy, vzory, testy, návody a skilly jsou pod licencí [MIT](LICENSE). Odesláním pull requestu souhlasíš, že tvůj příspěvek bude pod stejnou licencí a že ho tým může zabudovat do vydané hry.
-- Složka `sdk/` je předpřipravená hra pod vlastní licencí [sdk/LICENSE](sdk/LICENSE). Smí se používat jen k vývoji a testování map pro Parkour & Fight. Nesmí se upravovat, dekompilovat ani šířit samostatně.
-- Knihovny třetích stran v `sdk/` mají své licence v [sdk/THIRD_PARTY_NOTICES.txt](sdk/THIRD_PARTY_NOTICES.txt).
+- Maps, templates, tests, guides and skills are licensed under [MIT](LICENSE). By submitting a pull request you agree that your contribution is under the same licence and that the team may build it into the released game.
+- The `sdk/` folder is a prebuilt game under its own licence, [sdk/LICENSE](sdk/LICENSE). It may be used only to develop and test maps for Parkour & Fight. It must not be modified, decompiled or distributed on its own.
+- Third-party libraries in `sdk/` carry their own licences in [sdk/THIRD_PARTY_NOTICES.txt](sdk/THIRD_PARTY_NOTICES.txt).
