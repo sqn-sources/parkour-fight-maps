@@ -4,14 +4,16 @@ import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import map from './index.ts'
-import { obrys, prekazky } from './prvky.ts'
+import { dily, obrys, prekazky, trasa } from './prvky.ts'
 import { planSvg } from './plan.ts'
 
 const { court } = map
 
-test('the court is 5 times the bounding box of the real surface', () => {
-  assert.ok(Math.abs(court.halfWidth * 2 - 5 * 55.72) < 0.01)
-  assert.ok(Math.abs(court.halfDepth * 2 - 5 * 30.36) < 0.01)
+test('the playground is shown at its real size, without game towers', () => {
+  assert.equal(court.halfWidth, Math.max(...obrys.map((p) => Math.abs(p[0]))))
+  assert.equal(court.halfDepth, Math.max(...obrys.map((p) => Math.abs(p[1]))))
+  assert.equal(court.pieces, dily)
+  assert.ok(court.pieces.every((e) => e.kind !== 'tower' && e.kind !== 'deck'))
 })
 
 test('every obstacle has a stable id, a source and sits inside the real outline', () => {
@@ -50,14 +52,14 @@ test('real obstacles do not overlap each other', () => {
     }
 })
 
-test('the numbered route stays clear of the real playground', () => {
-  const real = court.pieces.filter((p) => p.kind !== 'tower' && p.kind !== 'deck' && p.number === undefined)
-  for (const p of court.route)
-    for (const q of real)
-      assert.ok(
-        Math.abs(p.x - q.x) > (p.w + q.w) / 2 || Math.abs(p.z - q.z) > (p.d + q.d) / 2,
-        'route step ' + p.number + ' overlaps a real piece at ' + q.x + ', ' + q.z,
-      )
+test('the numbered route uses only real obstacles', () => {
+  assert.equal(court.route, trasa)
+  assert.ok(trasa.length >= 6)
+  trasa.forEach((e, i) => {
+    assert.equal(e.number, i + 1)
+    assert.ok(dily.includes(e))
+  })
+  assert.equal(trasa[0].x, 0)
 })
 
 test('plan.svg is generated from the same inventory as the game', () => {
