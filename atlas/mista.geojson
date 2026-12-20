@@ -555,22 +555,32 @@
         "locationAccuracy": "budova (OSM)",
         "sources": [
           {
-            "url": "https://www.openstreetmap.org/way/157181259",
-            "proves": "budova Import Building",
+            "url": "https://parkourgenerationslondon.com/london-parkour-gym/",
+            "proves": "adresa, popis zón haly, fotky",
+            "checked": "2026-12-20"
+          },
+          {
+            "url": "https://parkourgenerationslondon.com/wp-content/uploads/2023/04/Wide_1.jpg",
+            "proves": "překližkové stěny, červené lešení, šikmé desky, vysoký sloup, lešenářská krychle, okna",
+            "checked": "2026-12-20"
+          },
+          {
+            "url": "https://parkourgenerationslondon.com/wp-content/uploads/2023/04/Wide_2.jpg",
+            "proves": "černá pryžová podlaha, sloupy, kalistenická konstrukce",
             "checked": "2026-12-20"
           }
         ],
         "status": {
           "atlas": "hotovo",
-          "plan": "čeká na podklady",
-          "game": "čeká na podklady"
+          "plan": "schéma podle fotek",
+          "game": "hotovo"
         },
-        "game": null,
-        "plan": null,
+        "game": "../maps/londyn-pkgen-republic/",
+        "plan": "../maps/londyn-pkgen-republic/plan.svg",
         "missing": [
-          "fotky celé haly",
           "půdorys nebo rozměry haly",
-          "výšky prvků a stropu"
+          "výšky prvků a stropu",
+          "aktuální rozestavění modulárních prvků"
         ]
       }
     },
@@ -610,7 +620,7 @@
         "game": null,
         "plan": null,
         "missing": [
-          "fotky celé haly",
+          "fotky haly (web provozovatele nefunguje)",
           "půdorys nebo rozměry haly",
           "výšky prvků a stropu"
         ]
@@ -652,7 +662,7 @@
         "game": null,
         "plan": null,
         "missing": [
-          "fotky celé haly",
+          "fotky haly (web provozovatele žádné nemá)",
           "půdorys nebo rozměry haly",
           "výšky prvků a stropu"
         ]
@@ -681,22 +691,27 @@
         "locationAccuracy": "objekt v OSM",
         "sources": [
           {
-            "url": "https://www.openstreetmap.org/node/12312129530",
-            "proves": "bod The Monkey Vault",
+            "url": "https://www.themonkeyvault.com/about/",
+            "proves": "velikost haly přes 10 000 sq ft, pěnová jáma, pružná podlaha, stěny, hrazdy a zábradlí",
+            "checked": "2026-12-20"
+          },
+          {
+            "url": "https://www.themonkeyvault.com/assets/gym-04.jpg",
+            "proves": "šedé a tmavé bloky, nízké stěny, umělý trávník, zábradlí, strop s vazníky, okna",
             "checked": "2026-12-20"
           }
         ],
         "status": {
           "atlas": "hotovo",
-          "plan": "čeká na podklady",
-          "game": "čeká na podklady"
+          "plan": "schéma podle fotek",
+          "game": "hotovo"
         },
-        "game": null,
-        "plan": null,
+        "game": "../maps/toronto-monkey-vault/",
+        "plan": "../maps/toronto-monkey-vault/plan.svg",
         "missing": [
-          "fotky celé haly",
-          "půdorys nebo rozměry haly",
-          "výšky prvků a stropu"
+          "půdorys haly",
+          "polohy a výšky prvků",
+          "výška stropu"
         ]
       }
     },
@@ -736,8 +751,7 @@
         "game": null,
         "plan": null,
         "missing": [
-          "fotky celé haly",
-          "půdorys nebo rozměry haly",
+          "půdorys a rozměry haly (fotky na tempestacademy.com/valley jsou jen detailní záběry)",
           "výšky prvků a stropu"
         ]
       }
@@ -778,7 +792,7 @@
         "game": null,
         "plan": null,
         "missing": [
-          "fotky celé haly",
+          "fotky haly (web provozovatele nefunguje)",
           "půdorys nebo rozměry haly",
           "výšky prvků a stropu"
         ]
@@ -882,7 +896,7 @@
         "game": null,
         "plan": null,
         "missing": [
-          "fotky celé haly",
+          "fotky haly (web provozovatele nešel načíst)",
           "půdorys nebo rozměry haly",
           "výšky prvků a stropu"
         ]
