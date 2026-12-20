@@ -9,20 +9,17 @@ Public maps of real parkour parks for the game Parkour & Fight. Each map is one 
 | Labská kotlina | Hradec Králové | custom world with a river, the Hučák bridge and swimming | [`maps/hradec-labska-kotlina`](maps/hradec-labska-kotlina) |
 | Výstaviště | Prague 7 | `defineCourt` playground with towers and launch pads | [`maps/praha-vystaviste`](maps/praha-vystaviste) |
 | Žlutý kopec | Brno | `defineCourt` playground with 3D-printed blocks | [`maps/brno-zluty-kopec`](maps/brno-zluty-kopec) |
-| Krašovská | Plzeň | the largest parkour park in the Czech Republic (about 600 m²), concrete cubes and oak and acacia wood | [`maps/plzen-krasovska`](maps/plzen-krasovska) |
-| Nový rybník | Příbram | the largest Dash parkour park in the Czech Republic, on a rubber surface | [`maps/pribram-novy-rybnik`](maps/pribram-novy-rybnik) |
-| Kupeckého | Prague 11, Jižní Město | parkour park made of 14 blocks of 3D-printed concrete (2021) | [`maps/praha-jizni-mesto`](maps/praha-jizni-mesto) |
+| Krašovská | Plzeň | the largest outdoor parkour park in the Czech Republic: steel cubes, concrete frames and acacia and oak beams on tartan, with all 29 real obstacles placed from a drone photo and the OSM outline | [`maps/plzen-krasovska`](maps/plzen-krasovska) |
+| In Motion Jarov | Prague 3 | indoor plywood parkour hall (504 m²) with a foam pit, a gymnastics strip and perimeter platforms, built from the operator's photos | [`maps/praha-in-motion-jarov`](maps/praha-in-motion-jarov) |
 
-## Europe and the world
+## Atlas of parkour parks
 
-| Map | Place | Type | Folder |
-| --- | --- | --- | --- |
-| Dame du Lac | Évry-Courcouronnes, France | the cradle of parkour by the 17 m climbing sculpture near Lisses | [`maps/evry-dame-du-lac`](maps/evry-dame-du-lac) |
-| LEAP Parkour Park | London, United Kingdom | bar scaffolding, concrete blocks and walls in Westbourne Green, about 700 m² | [`maps/londyn-leap`](maps/londyn-leap) |
-| West End Park | Coatbridge, Scotland | the largest parkour park in the UK after its 2014 extension | [`maps/coatbridge-west-end-park`](maps/coatbridge-west-end-park) |
-| StreetDome | Haderslev, Denmark | concrete street-sports landscape next to the 1,500 m² dome | [`maps/haderslev-streetdome`](maps/haderslev-streetdome) |
-| Gerlev | Slagelse, Denmark | the first parkour training facility in Denmark (2007) | [`maps/gerlev-idraetshojskole`](maps/gerlev-idraetshojskole) |
-| Penzer Park | Langley, Canada | the largest outdoor parkour park in Canada, yellow cedar on rubber | [`maps/langley-penzer-park`](maps/langley-penzer-park) |
+[`atlas/atlas.html`](atlas/atlas.html) is a standalone map of 20 notable parkour parks and halls in Europe and the world, with search, filters, sources and the status of each place's plan and game map. The data is in [`atlas/mista.geojson`](atlas/mista.geojson). The atlas is not part of the game.
+
+Maps of real places follow these rules:
+
+- A map is added only when there is evidence of the layout (photos, aerial images, plans). A place without evidence stays in the atlas with a list of what is missing.
+- Each real map has `prvky.ts`, one inventory of the real obstacles (P01, P02, …) with their certainty (`doloženo`, `odhad`, `neznámé`, `pouze ve hře`) and source. The game map, the real plan `plan.svg` and the table in the map's `README.md` are all generated from it.
 
 Every map's `README.md` links the public sources it was built from and says which dimensions are estimates.
 
@@ -68,6 +65,9 @@ maps/<map>/
   index.ts          default export: defineCourt({...}) or defineMap({...})
   map.test.mjs      optional tests for this map only
   README.md         where the playground is and how it was measured
+  prvky.ts          inventory of the real obstacles (maps of real places)
+  plan.ts, plan.svg real plan generated from the inventory
+atlas/              atlas of parkour parks (not part of the game)
 templates/          starter maps for pnpm new
 sdk/                prebuilt game and the #sdk API (do not edit, updated by the game team), licences in THIRD_PARTY_NOTICES.txt
 dev/main.ts         runs the game with the maps from this repository
