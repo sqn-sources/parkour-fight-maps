@@ -1,0 +1,5 @@
+.DS_Store
+node_modules/
+dist/
+# Tvoje soukromé mapy, které se nesdílí
+local-maps/

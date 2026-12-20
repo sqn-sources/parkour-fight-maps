@@ -1,0 +1,32 @@
+Parkour & Fight SDK
+Copyright (c) 2026 SQN s.r.o. Všechna práva vyhrazena. All rights reserved.
+
+Tato licence platí pro všechny soubory ve složce sdk/ s výjimkou knihoven
+třetích stran uvedených v THIRD_PARTY_NOTICES.txt, které mají vlastní licence.
+
+1. Smíte SDK používat jen k vývoji, spouštění a testování map pro hru
+   Parkour & Fight, zejména v repozitáři parkour-fight-maps a jeho forcích.
+2. Smíte SDK kopírovat jen spolu s tímto repozitářem nebo jeho forkem a jen
+   za účelem podle bodu 1.
+3. Nesmíte SDK upravovat, dekompilovat, zpětně analyzovat ani deobfuskovat,
+   s výjimkou případů, které výslovně povoluje zákon.
+4. Nesmíte SDK ani jeho části šířit samostatně, prodávat, pronajímat ani
+   z něj vytvářet hru nebo jiný produkt.
+5. SDK se poskytuje „tak, jak je“, bez jakýchkoli záruk. SQN s.r.o.
+   neodpovídá za žádné škody vzniklé jeho použitím.
+6. Licence zaniká automaticky při porušení kterékoli z těchto podmínek.
+
+Mapy, které s pomocí SDK vytvoříte, jsou vaše a řídí se licencí v souboru
+LICENSE v kořeni repozitáře.
+
+---
+
+This licence covers every file in sdk/ except the third-party libraries listed
+in THIRD_PARTY_NOTICES.txt, which keep their own licences. You may use the SDK
+only to develop, run and test maps for Parkour & Fight, and copy it only as part
+of this repository or a fork of it for that purpose. You may not modify,
+decompile, reverse engineer or deobfuscate it (except where the law expressly
+allows), distribute it on its own, sell or rent it, or build any game or other
+product from it. It is provided "as is", without warranty of any kind. The
+licence ends automatically if you break any of these terms. Maps you create
+with the SDK are yours and are covered by the LICENSE file in the repository root.

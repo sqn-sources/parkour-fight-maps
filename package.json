@@ -1,0 +1,26 @@
+{
+  "name": "parkour-fight-maps",
+  "private": true,
+  "type": "module",
+  "packageManager": "pnpm@11.25.0",
+  "imports": {
+    "#sdk": "./sdk/index.js",
+    "#sdk/testing": "./sdk/testing.js"
+  },
+  "scripts": {
+    "dev": "vite",
+    "new": "node scripts/new-map.mjs",
+    "test": "node --experimental-strip-types --import ./tests/register.mjs --test \"tests/*.test.mjs\" \"maps/*/*.test.mjs\" \"local-maps/*/*.test.mjs\"",
+    "check": "tsc --noEmit && prettier --check \"maps/**/*.{ts,mjs}\" \"templates/**/*.{ts,mjs}\" \"local-maps/**/*.{ts,mjs}\" --no-error-on-unmatched-pattern",
+    "build": "tsc --noEmit && vite build"
+  },
+  "dependencies": {
+    "three": "0.180.0"
+  },
+  "devDependencies": {
+    "@types/three": "0.180.0",
+    "prettier": "3.10.3",
+    "typescript": "5.9.3",
+    "vite": "7.3.8"
+  }
+}
