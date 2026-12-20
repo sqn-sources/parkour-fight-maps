@@ -1,127 +1,284 @@
-import { defineCourt, piece, rail, type Equipment, type SceneryContext, type Step } from '#sdk'
+// Výstaviště, Praha 7: skutečné hřiště ve skutečné velikosti (1 : 1) a orientaci
+// uprostřed parku. Číslovaná trasa vede jen po skutečných prvcích, žádné herní
+// věže tu nejsou. Podklady a míra jistoty jsou v prvky.ts a README.md.
+import * as T from 'three'
+import {
+  Batch,
+  CourtWalk,
+  courseBlocks,
+  courtMinimap,
+  defineMap,
+  equipment,
+  grove,
+  isoPreview,
+  markings,
+  outdoors,
+  randomSequence,
+  type Box,
+  type CourtPlan,
+  type GraphicsPass,
+} from '#sdk'
+import { cesty, dily, obrys, okoli, povrch, trasa, vstupy, zony } from './prvky.ts'
 
-// Oválné hřiště u Výstaviště v Praze 7. Souřadnice jsou v metrech, x míří na
-// východ a z na jih. 3D modely, kolize i plánek ve hře používají stejné rozměry.
-const training: Equipment[] = [
-  piece('panel', 0, 0, 3.05, 3.05, 2.45),
-  piece('panel', 0, 4.1, 2, 1.15, 1.36),
-  piece('slope', 0, 7.25, 2.2, 1.1, 0.73),
-  piece('panel', -3.4, 1.95, 0.45, 3.2, 1.76),
-  piece('panel', -4.65, 0.57, 2.05, 0.44, 2.54),
-  piece('panel', 3.6, -2.52, 0.5, 3.05, 2.16),
-  piece('panel', 5.3, -3.79, 2.9, 0.51, 1.37),
-  piece('panel', 1.1, -6.65, 2.7, 0.49, 1.84),
-  piece('panel', 2.2, -8.13, 0.49, 2.45, 2.53),
-  piece('slope', -4.9, 6, 2.5, 1.5, 0.97),
-  piece('slope', -8.7, 4.1, 1.35, 2.55, 1.49),
-  piece('slope', -9.1, -0.5, 1.4, 2.1, 2.06),
-  piece('slope', -7.5, -4.7, 2.35, 1.11, 1.35),
-  piece('slope', -4.32, -6.32, 1.2, 1.2, 0.82),
-  piece('slope', -1.6, -3.72, 1.31, 1.31, 1.23),
-  rail(5, 2.3, 3.4, 0, 2.42),
-  rail(5, 4.9, 3.4, 0, 2.15),
-  rail(6.7, 3.6, 0, 2.6, 2.15),
-  rail(4.5, 7.5, 2.8, 0, 0.92),
-  rail(4.5, 8.6, 2.8, 0, 0.73),
-]
-// Kmeny na balancování a trámy kolem oválu.
-for (let i = 0; i < 5; i++) {
-  training.push(piece('post', -12.1 + Math.cos(i * 1.1) * 0.7, -3.6 + i * 1.78, 0.48, 0.48, 0.48 + i * 0.23))
-  training.push(
-    piece('beam', 10.2 + Math.sin(i * 1.6) * 1.25, -6.52 + i * 3.13, 3.3, 0.45, 0.52 + (i % 3) * 0.43),
-  )
+const NAME = 'Výstaviště'
+const CITY = 'Praha 7'
+const HW = 31.15
+const HD = 6.75
+/** Park kolem hřiště, kam hráč smí (poloviční rozměry). */
+const PARK = { x: 43.15, z: 18.75 }
+
+export const plan: CourtPlan = {
+  pieces: dily,
+  route: trasa,
+  pads: [],
+  halfWidth: HW,
+  halfDepth: HD,
+  spawn: trasa[0].z + 6,
+  bounds: PARK,
 }
-for (const s of [-1, 1]) {
-  training.push(
-    piece('beam', s * 5.7, -9.2, 3.45, 0.43, 0.47),
-    piece('beam', s * 4.4, 10.1, 3.36, 0.43, 0.47),
-  )
-}
 
-// Číslovaná trasa stoupá od nízkého přeskoku k plošině ve 25 metrech a zase klesá.
-const route: Step[] = [
-  [0, 54, 1.05, 3.8, 2.4],
-  [0, 46, 2.9],
-  [8, 46, 4.6],
-  [16, 46, 6.6],
-  [16, 38, 8.7],
-  [24, 38, 10.8],
-  [24, 30, 12.4],
-  [24, 22, 14.8],
-  [16, 22, 16],
-  [8, 22, 17.8],
-  [8, 14, 19.1],
-  [0, 14, 20.5],
-  [0, 4, 22, 10, 10],
-  [-10, 4, 23.5],
-  [-18, 4, 25],
-  [-18, -4, 25.5, 7, 7],
-  [-18, -12, 24.5],
-  [-18, -20, 22.4],
-  [-10, -20, 20],
-  [-2, -20, 18],
-  [6, -20, 15.8],
-  [14, -20, 13.7],
-  [22, -20, 12],
-  [22, -28, 10.2],
-  [14, -28, 8.3],
-  [6, -28, 6.8],
-  [6, -36, 5.3],
-  [6, -44, 3.6],
-  [6, -52, 1.8],
+const spots = ['Start', 'Západní okraj', 'Východní okraj']
+
+/** Stromy parku. Do hřiště ani na cesty nezasahují. */
+const stromy: [number, number, number][] = [
+  [6.9, -12.03, 9.3],
+  [-63.16, -29.59, 8.42],
+  [-75.31, 51.78, 15.49],
+  [-38.55, 0.93, 9.31],
+  [-44, 8.61, 12.21],
+  [-68.7, -3.73, 11.17],
+  [40.4, 14.55, 15.51],
+  [76.69, -28.45, 10.05],
+  [-33.41, 42.65, 11.9],
+  [-24.32, -31.8, 11.67],
+  [63.07, -31.09, 12.69],
+  [25.55, -27.76, 8.37],
+  [-5.45, -22.8, 9.67],
+  [-6.9, 21.69, 10.24],
+  [-62.81, -51.91, 8.26],
+  [34.56, -53.75, 14.81],
+  [35.91, -22.8, 15.34],
+  [-76.45, 32.21, 15.62],
+  [-76.82, -41.59, 9.11],
+  [-12.49, -34.63, 10.85],
+  [-39.19, 49.47, 14.56],
+  [-49.47, -32.25, 9.33],
+  [61.22, 41.71, 14.18],
+  [73.74, -21.8, 15.29],
+  [-0.79, -50.93, 11.36],
+  [1.28, 12.71, 12.1],
+  [71.09, 47.69, 15.19],
+  [75.52, -41.9, 12.31],
+  [55.87, 30.29, 12.86],
+  [50.78, 13, 12.68],
+  [11.33, -19.53, 12.76],
+  [-66.04, -15.29, 9.67],
+  [49.67, -3.19, 10.6],
+  [74.72, 26.58, 8.45],
+  [35.95, -4.33, 14.03],
+  [-44.61, -23.89, 9.13],
+  [-70.7, 11.69, 14.71],
+  [-41.09, -10.15, 11.83],
+  [18.03, 31.42, 13.06],
+  [-33.5, 53.14, 13.29],
+  [8.9, -50.38, 8.96],
+  [-20.58, 27.63, 8.87],
+  [-41.98, 23.49, 14.27],
+  [45.01, -52.19, 12.03],
+  [-12.43, 30.14, 15.04],
+  [-58.37, -1.13, 8.87],
+  [27.37, -49.65, 10.64],
+  [8.86, 45.72, 15.99],
+  [39.7, -45.17, 9.75],
+  [54.88, 50.97, 14.76],
+  [-55.75, 13.71, 11.6],
+  [75.42, 42.43, 14.63],
+  [-13.88, 51.39, 15.15],
+  [25.32, 47, 14.37],
+  [-60.93, 38.84, 9.51],
+  [46.1, 27.56, 15.85],
+  [-36.71, -24.53, 13.44],
+  [-53.25, 24.66, 9.57],
+  [-44.92, -44.63, 9.71],
+  [64.27, 15.31, 9.05],
+  [33.56, 52.27, 9.61],
+  [-76.69, -25.03, 8.55],
+  [71.05, 13.54, 8.86],
+  [59.45, 5.98, 12.91],
+  [74.24, 4.17, 9.2],
+  [-18.47, -41.09, 12.67],
+  [-66.92, 30.46, 15.42],
+  [54.37, -20.57, 8.59],
+  [-69.47, -38.91, 9.62],
+  [-11.9, 16.57, 12.41],
+  [-1.24, 43.25, 10.92],
+  [42.06, 42.7, 12.36],
+  [-21.46, -48.8, 8.66],
+  [19.11, -19.95, 10.79],
+  [-30.51, -26.89, 14.86],
+  [45.42, 49.72, 10.18],
+  [-34.44, 35.9, 10.97],
+  [-23.4, 17.33, 8.64],
+  [43.46, -31.39, 8.73],
+  [-35.04, -40.9, 13.96],
+  [57.75, 24.02, 15.56],
+  [42.34, -17.44, 10.99],
+  [-33.01, -14.98, 14.38],
+  [42.88, -24.44, 14.57],
+  [-72.34, 19.62, 12.42],
+  [-3.96, -10.83, 12.49],
+  [-53.02, 41.95, 11.83],
+  [12.56, 12.44, 8.04],
+  [75.61, -11.4, 14.08],
+  [47.59, 35.85, 13.24],
+  [-17.72, 41.65, 12.82],
+  [-2.78, 36.87, 10.22],
+  [-40.57, 40.92, 15.37],
+  [-59.82, 46.12, 8.17],
+  [-64.94, -22.37, 14.77],
+  [37.19, 2.75, 11.93],
+  [25.77, 32.02, 8.1],
+  [-56.7, 52.23, 15.25],
+  [2.17, -42.56, 13.82],
+  [-9.3, -41.27, 10.06],
+  [42.49, -1.1, 15.17],
+  [75.56, -51.39, 12.26],
+  [-56.85, 30.71, 10.1],
+  [68.89, -35.71, 14.14],
+  [-77.87, 9.59, 8.08],
+  [32.9, -10.96, 11.5],
+  [-31.01, 12.49, 13.32],
+  [30.6, -33.84, 12.28],
+  [-8.11, 43, 8.6],
+  [-68.82, 47.05, 11.98],
 ]
 
-// Ocelová a skleněná výstavní hala za hájem.
-function exhibitionHall({ batch: b, court }: SceneryContext) {
-  const green = 0x34615b
-  const hall = -court.bounds.z - 24
-  b.box(-4, 6, hall, 72, 12, 16, 0xd4c59f)
-  b.box(-4, 8, hall + 8.1, 69, 6.1, 0.1, 0x80999e)
-  for (let i = -17; i <= 17; i++) b.box(-4 + i * 2, 7, hall + 8.3, 0.17, 10.3, 0.16, green)
-  for (const side of [-1, 1]) {
-    b.box(-4 + side * 7.5, 16, hall + 1, 17.4, 0.5, 17, green, 0, 0, -0.5 * side)
-    b.box(-4 + side * 15, 9.3, hall + 8.5, 1.7, 18.6, 2.1, green)
-    b.hip(-4 + side * 15, 19.65, hall + 8.5, 4, 2.5, 4, green)
+const LAWN = 0x4f6b3a
+const CURB = 0x97978a
+const PATH = 0xb9b2a2
+const hex = (c: string) => parseInt(c.slice(1), 16)
+
+/** Rovná plocha podle obrysu těsně nad trávníkem. */
+function flat(scene: T.Scene, body: [number, number][], color: number, y: number) {
+  const shape = new T.Shape(body.map(([x, z]) => new T.Vector2(x, -z)))
+  const geo = new T.ShapeGeometry(shape).rotateX(-Math.PI / 2)
+  const m = new T.Mesh(geo, new T.MeshLambertMaterial({ color }))
+  m.position.y = y
+  m.receiveShadow = true
+  scene.add(m)
+}
+
+/** Úsečky s obrubníkem nebo cestou. */
+function strip(b: Batch, body: [number, number][], width: number, h: number, color: number, closed: boolean) {
+  const n = closed ? body.length : body.length - 1
+  for (let i = 0; i < n; i++) {
+    const [x1, z1] = body[i]
+    const [x2, z2] = body[(i + 1) % body.length]
+    const len = Math.hypot(x2 - x1, z2 - z1)
+    b.box((x1 + x2) / 2, h / 2, (z1 + z2) / 2, len + width, h, width, color, -Math.atan2(z2 - z1, x2 - x1))
   }
-  b.box(-4, 21, hall + 1, 4.2, 6.5, 4.2, green)
-  b.hip(-4, 27, hall + 1, 7, 5.8, 7, green)
-  b.cylinder(-4, 30.6, hall + 1, 0.12, 4, green)
 }
 
-export default defineCourt({
+function build(fx: GraphicsPass) {
+  const { scene, time } = outdoors(Math.max(PARK.x, PARK.z) + 60)
+  const solids = courseBlocks(plan)
+
+  const lawn = new T.Mesh(
+    new T.PlaneGeometry(PARK.x * 2 + 160, PARK.z * 2 + 160),
+    new T.MeshLambertMaterial({ color: LAWN }),
+  )
+  lawn.rotation.x = -Math.PI / 2
+  lawn.receiveShadow = true
+  scene.add(lawn)
+
+  const b = new Batch()
+  // Sousední plochy parku (hřiště, chodníky) a cesty podle leteckého snímku.
+  okoli.forEach((o, i) => flat(scene, o.body, hex(o.barva), 0.004 + i * 0.001))
+  for (const c of cesty) strip(b, c.body, c.sirka, 0.02, PATH, false)
+  // Skutečný povrch hřiště, jeho obruba a plochy jiného povrchu.
+  flat(scene, obrys, hex(povrch.barva), 0.012)
+  strip(b, obrys, 0.3, 0.08, CURB, true)
+  for (const s of zony) b.box(s.x, 0.02, s.z, s.w, 0.016, s.d, hex(s.barva))
+  for (const v of vstupy) b.box(v.x, 0.016, v.z, 2.4, 0.012, 2.4, PATH)
+
+  equipment(scene, b, dily, { facades: [0x9e8d77, 0x826752], pitch: 1.16 })
+  markings(scene, time, plan.route, plan.pads)
+
+  const rand = randomSequence(795)
+  const { tree, finish } = grove(scene, b, solids, rand)
+  for (const [x, z, h] of stromy) tree(x, z, h, rand() < 0.2)
+  finish()
+  b.build(scene)
+
+  const empty = new T.Group()
+  return {
+    scene,
+    solids,
+    render(r: T.WebGLRenderer, cam: T.PerspectiveCamera, tm: number, quality: number) {
+      time.value = tm
+      r.shadowMap.enabled = quality > 0
+      try {
+        fx.render(scene, cam, tm, empty)
+      } finally {
+        r.shadowMap.enabled = false
+      }
+    },
+  }
+}
+
+/** Pohyb po rovném parku. Místa na plánku leží na volném trávníku vedle hřiště. */
+class ParkWalk extends CourtWalk {
+  constructor(solids: Box[]) {
+    super(plan, solids)
+  }
+}
+
+const svgPoly = (body: [number, number][], fill: string) =>
+  `<polygon points="${body.map(([x, z]) => x + ',' + z).join(' ')}" fill="${fill}"/>`
+const surface =
+  okoli.map((o) => svgPoly(o.body, o.barva)).join('') +
+  svgPoly(obrys, povrch.barva) +
+  zony
+    .map(
+      (s) =>
+        `<rect x="${s.x - s.w / 2}" y="${s.z - s.d / 2}" width="${s.w}" height="${s.d}" fill="${s.barva}"/>`,
+    )
+    .join('')
+
+export default defineMap({
   id: 'praha',
-  name: 'Výstaviště',
-  city: 'Praha 7',
-  description: 'Oválné hřiště s betonovou kostkou, trámy a hrazdami',
+  name: NAME,
+  city: CITY,
+  description:
+    'Protáhlé tartanové hřiště ve stínu stromů: betonová kostka, lomené stěny, dřevěné rámy a hrazdy',
   author: 'Parkour & Fight',
   order: 2,
-  shape: 'oval',
-  size: [16.8, 11.8],
-  training,
-  trainingAt: [-17, 29],
-  route,
-  sideRuns: [
-    [-34, 29, -1, -1, 17],
-    [35, -25, 1, 1, 17],
-    [-10, -50, 1, -1, 11],
-  ],
-  starter: 'slope',
-  towers: { facades: [0x9e8d77, 0x826752], pitch: 1.16 },
-  colors: { lawn: '#79954a', surface: '#a1594b', edge: '#97978a', plan: '#b8624a', menuGrass: '#507657' },
-  trees: {
-    seed: 795,
-    height: 8,
-    menu: [
-      [-10, -9],
-      [-8, -11],
-      [-3, -13],
-      [8, -11],
-      [13, -9],
-      [16, -6],
-      [-14, -8],
-      [-17, -3],
+  spots,
+  court: plan,
+  build,
+  walker: (solids) => new ParkWalk(solids),
+  bots: {
+    zones: [
+      [25.85, 1.25, 1.9],
+      [4.85, 2.25, 1.9],
+      [17.85, -0.75, 1.9],
+      [11.85, 3.25, 1.9],
+      [25.85, -5.75, 1.9],
+      [30.85, 0.25, 1.9],
+      [22.85, -1.75, 1.9],
+      [20.85, 1.25, 1.9],
     ],
   },
-  menuZoom: 5.65,
-  scenery: exhibitionHall,
+  preview: () =>
+    isoPreview({
+      pieces: dily,
+      zoom: 3.18,
+      grass: '#4f6b3a',
+      surface,
+      trees: stromy
+        .filter(([x, z]) => Math.abs(x) < HW + 12 && Math.abs(z) < HD + 10)
+        .map(([x, z]) => [x, z]),
+    }),
+  minimap: (view) => courtMinimap({ ...plan, name: NAME, city: CITY, surface, spots }, view),
+  status: () => 'Parkourové hřiště Na Výstavišti' + '   /   Volný trénink',
 })

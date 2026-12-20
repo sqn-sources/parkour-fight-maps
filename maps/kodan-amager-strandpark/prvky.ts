@@ -13,7 +13,7 @@
 // - obrys pískové plochy a půdorys prvků: odměřeno z leteckého snímku Bing
 //   (±0,5 m); stěny jsou na snímku jen tenké čáry se stíny,
 // - výšky: odhad podle délky stínů vůči zídce promenády.
-import { piece, rail, type Equipment } from '#sdk'
+import { piece, type Equipment } from '#sdk'
 
 export type Jistota = 'doloženo' | 'odhad' | 'neznámé' | 'pouze ve hře'
 

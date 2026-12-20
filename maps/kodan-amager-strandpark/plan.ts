@@ -68,7 +68,7 @@ export function planSvg(): string {
   const scaleY = legendY + 76
   const scale = `<line x1="${PAD}" y1="${scaleY}" x2="${PAD + 5 * PX}" y2="${scaleY}" stroke="#222" stroke-width="3"/><text x="${PAD + 5 * PX + 8}" y="${scaleY + 5}" class="small">5 m</text>`
   const note = `<text x="${PAD + 180}" y="${scaleY + 5}" class="small">Čárkovaně: poloha a rozměr odhadem z leteckého snímku (±0,5 m). Výšky jsou v README.</text>`
-  const north = `<g transform="translate(${W - PAD - 10},${PAD + 10})"><path d="M0,-18 L7,6 L0,1 L-7,6 Z" fill="#222"/><text x="0" y="24" class="small" text-anchor="middle">S</text></g>`
+  const north = `<g transform="translate(${W - PAD - 10},${PAD + 10}) rotate(0)"><path d="M0,-18 L7,6 L0,1 L-7,6 Z" fill="#222"/><text x="0" y="24" class="small" text-anchor="middle">S</text></g>`
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" font-family="sans-serif">
 <style>.id{font-size:11px;font-weight:bold;text-anchor:middle;fill:#111;paint-order:stroke;stroke:#fff;stroke-width:3px}.small{font-size:12px;fill:#222}.title{font-size:18px;font-weight:bold;fill:#111}</style>
 <rect width="${W}" height="${H}" fill="#f4f1e8"/>

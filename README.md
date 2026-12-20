@@ -7,10 +7,21 @@ Public maps of real parkour parks for the game Parkour & Fight. Each map is one 
 | Map | Place | Type | Folder |
 | --- | --- | --- | --- |
 | Labská kotlina | Hradec Králové | custom world with a river, the Hučák bridge and swimming | [`maps/hradec-labska-kotlina`](maps/hradec-labska-kotlina) |
-| Výstaviště | Prague 7 | `defineCourt` playground with towers and launch pads | [`maps/praha-vystaviste`](maps/praha-vystaviste) |
-| Žlutý kopec | Brno | `defineCourt` playground with 3D-printed blocks | [`maps/brno-zluty-kopec`](maps/brno-zluty-kopec) |
+| Výstaviště | Prague 7 | elongated tartan playground under trees: a concrete cube, angled concrete walls, wooden frames and bars, measured from aerial imagery and the OSM outline | [`maps/praha-vystaviste`](maps/praha-vystaviste) |
+| Žlutý kopec | Brno | grey 3D-printed concrete blocks and steel rails on wood chips, placed by the district's press photos | [`maps/brno-zluty-kopec`](maps/brno-zluty-kopec) |
 | Krašovská | Plzeň | the largest outdoor parkour park in the Czech Republic: steel cubes, concrete frames and acacia and oak beams on tartan, with all 29 real obstacles placed from a drone photo and the OSM outline | [`maps/plzen-krasovska`](maps/plzen-krasovska) |
 | In Motion Jarov | Prague 3 | indoor plywood parkour hall (504 m²) with a foam pit, a gymnastics strip and perimeter platforms, built from the operator's photos | [`maps/praha-in-motion-jarov`](maps/praha-in-motion-jarov) |
+
+## Europe and the world
+
+| Map | Place | Type | Folder |
+| --- | --- | --- | --- |
+| Amager Strandpark | Copenhagen, Denmark | concrete walls and a low block on the beach by the promenade | [`maps/kodan-amager-strandpark`](maps/kodan-amager-strandpark) |
+| Furuset | Oslo, Norway | Norway's first parkour park: a steel bar scaffold and posts on gravel in Verdensparken | [`maps/oslo-furuset`](maps/oslo-furuset) |
+| Penzer Park | Langley, Canada | cedar walls, beams, bars and platforms on dark rubber | [`maps/langley-penzer-park`](maps/langley-penzer-park) |
+| Lincoln Park | Somerville, USA | a stepped concrete wall, bars and blocks between the basketball court and the skatepark | [`maps/somerville-lincoln-park`](maps/somerville-lincoln-park) |
+
+Outdoor maps of real places show the playground at its real size (1 : 1) and in its real orientation, in a park with lawn and trees. The numbered route uses only the real obstacles, there are no game towers. Every jump of the route is checked by the game's physics in the tests.
 
 ## Atlas of parkour parks
 
@@ -25,8 +36,8 @@ Every map's `README.md` links the public sources it was built from and says whic
 
 Starter maps are in [`templates/`](templates):
 
-- [`templates/hriste`](templates/hriste/index.ts) describes a real playground with data only: measured equipment, a numbered route, colours and a building behind the fence. Most maps above were made this way.
-- [`templates/vlastni-svet`](templates/vlastni-svet/index.ts) builds the whole scene directly from the API: paving, a fountain, houses, a custom overhead map and HUD text. Labská kotlina was made this way.
+- [`templates/hriste`](templates/hriste/index.ts) describes a playground with data only: measured equipment, a numbered route over towers, colours and a building behind the fence.
+- [`templates/vlastni-svet`](templates/vlastni-svet/index.ts) builds the whole scene directly from the API: paving, a fountain, houses, a custom overhead map and HUD text. Labská kotlina and the maps of real places above were made this way.
 
 ## Developing maps with agents
 

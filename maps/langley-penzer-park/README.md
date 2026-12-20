@@ -25,7 +25,7 @@ Parkourový park v [Penzer Action Park](https://www.langleycity.ca/ourcommunity/
 
 ## Soupis překážek
 
-Polohy jsou středy v metrech (x / z, osa x od prvního bloku trasy, osa z od středu hřiště), rozměry w × d × h v metrech.
+Polohy jsou středy v metrech (x / z, počátek je popsaný v prvky.ts), rozměry w × d × h v metrech.
 
 | ID  | Typ                                  | Poloha x / z  | w    | d    | h   | Materiál         | Jistota (poloha / výška) | Zdroj                           |
 | --- | ------------------------------------ | ------------- | ---- | ---- | --- | ---------------- | ------------------------ | ------------------------------- |

@@ -37,6 +37,7 @@
         "game": null,
         "plan": null,
         "missing": [
+          "ověřená poloha trasy (na náměstí Place Pierre Mendès France je na leteckém snímku jen malá plocha s nízkými bloky)",
           "fotky nebo video s rozmístěním prvků",
           "letecký snímek nebo plánek s rozměry",
           "výšky prvků"
@@ -79,6 +80,7 @@
         "game": null,
         "plan": null,
         "missing": [
+          "poloha parkourové části v areálu (OSM ji nezná)",
           "fotky nebo video s rozmístěním prvků",
           "letecký snímek nebo plánek s rozměry",
           "výšky prvků"
@@ -90,8 +92,8 @@
       "geometry": {
         "type": "Point",
         "coordinates": [
-          12.647085,
-          55.648748
+          12.6475,
+          55.64809
         ]
       },
       "properties": {
@@ -103,27 +105,41 @@
         "type": "outdoor",
         "address": "Havkajakvej, u záchranářské stanice 5, 2300 København S",
         "description": "Parkourové prvky na pláži Amager Strandpark u záchranářské stanice 5.",
-        "access": "veřejné prostranství, podmínky vstupu neověřené",
-        "mapUrl": "https://www.openstreetmap.org/?mlat=55.648748&mlon=12.647085#map=18/55.648748/12.647085",
-        "locationAccuracy": "ulice (OSM), záchranářská stanice nenalezena",
+        "access": "veřejná pláž a park, vstup zdarma",
+        "mapUrl": "https://www.openstreetmap.org/?mlat=55.64809&mlon=12.6475#map=19/55.64809/12.6475",
+        "locationAccuracy": "parkourová plocha u promenády (OSM, letecký snímek)",
         "sources": [
           {
-            "url": "https://www.openstreetmap.org/way/1548671505",
-            "proves": "poloha ulice Havkajakvej",
+            "url": "https://www.bing.com/maps?cp=55.648090~12.647500&lvl=20&style=a",
+            "proves": "obrys plochy, půdorys stěn a bloku, stíny pro odhad výšek",
+            "checked": "2026-12-20"
+          },
+          {
+            "url": "https://www.openstreetmap.org/node/4241799350",
+            "proves": "poloha parkourového místa u promenády",
+            "checked": "2026-12-20"
+          },
+          {
+            "url": "https://www.kk.dk/amagerstrandpark",
+            "proves": "v parku jsou parkourové tréninkové dráhy a hrazdy",
+            "checked": "2026-12-20"
+          },
+          {
+            "url": "https://calisthenics-parks.com/spots/4234-en-copenhagen-parkour-park-amager-strandpark",
+            "proves": "na místě jsou parkourové stěny a bloky (bez rozměrů)",
             "checked": "2026-12-20"
           }
         ],
         "status": {
-          "atlas": "čeká na ověření",
-          "plan": "čeká na podklady",
-          "game": "čeká na podklady"
+          "atlas": "hotovo",
+          "plan": "hotovo",
+          "game": "hotovo"
         },
-        "game": null,
-        "plan": null,
+        "game": "../maps/kodan-amager-strandpark/",
+        "plan": "../maps/kodan-amager-strandpark/plan.svg",
         "missing": [
-          "fotky nebo video s rozmístěním prvků",
-          "letecký snímek nebo plánek s rozměry",
-          "výšky prvků"
+          "fotky z úrovně země (výšky a tloušťky stěn)",
+          "zda jsou čáry bez stínů jen spáry, nebo nízké prvky"
         ]
       }
     },
@@ -132,8 +148,8 @@
       "geometry": {
         "type": "Point",
         "coordinates": [
-          10.895715,
-          59.944847
+          10.89658,
+          59.94437
         ]
       },
       "properties": {
@@ -145,27 +161,41 @@
         "type": "outdoor",
         "address": "Verdensparken, Furuset, Oslo",
         "description": "Parkourová část parku Verdensparken ve Furusetu.",
-        "access": "veřejné prostranství, podmínky vstupu neověřené",
-        "mapUrl": "https://www.openstreetmap.org/?mlat=59.944847&mlon=10.895715#map=18/59.944847/10.895715",
-        "locationAccuracy": "střed parku (OSM), parkourová část neurčena",
+        "access": "veřejný park, vstup zdarma",
+        "mapUrl": "https://www.openstreetmap.org/?mlat=59.94437&mlon=10.89658#map=19/59.94437/10.89658",
+        "locationAccuracy": "parkourová plocha (OSM, letecký snímek)",
         "sources": [
           {
-            "url": "https://www.openstreetmap.org/way/156523957",
-            "proves": "obrys parku Verdensparken",
+            "url": "https://www.oslo.kommune.no/natur-kultur-og-fritid/idrett/idrettsanlegg/furuset-parkourpark/",
+            "proves": "první parkourové hřiště v Norsku (2012), mnoho hrazd a překážek, volný vstup",
+            "checked": "2026-12-20"
+          },
+          {
+            "url": "https://www.bing.com/maps?cp=59.944370~10.896580&lvl=21&style=a",
+            "proves": "obrys štěrkové plochy, poloha lešení a kůlů, stíny",
+            "checked": "2026-12-20"
+          },
+          {
+            "url": "https://www.openstreetmap.org/node/7490649694",
+            "proves": "název a poloha parkourového parku",
+            "checked": "2026-12-20"
+          },
+          {
+            "url": "https://www.openstreetmap.org/node/2501479523",
+            "proves": "poloha parkourové plochy",
             "checked": "2026-12-20"
           }
         ],
         "status": {
-          "atlas": "čeká na ověření",
-          "plan": "čeká na podklady",
-          "game": "čeká na podklady"
+          "atlas": "hotovo",
+          "plan": "hotovo",
+          "game": "hotovo"
         },
-        "game": null,
-        "plan": null,
+        "game": "../maps/oslo-furuset/",
+        "plan": "../maps/oslo-furuset/plan.svg",
         "missing": [
-          "fotky nebo video s rozmístěním prvků",
-          "letecký snímek nebo plánek s rozměry",
-          "výšky prvků"
+          "fotky z úrovně země (výšky lešení a kůlů)",
+          "plán parku od města Oslo"
         ]
       }
     },
@@ -224,8 +254,8 @@
       "geometry": {
         "type": "Point",
         "coordinates": [
-          -122.670208,
-          49.088258
+          -122.670414,
+          49.088285
         ]
       },
       "properties": {
@@ -237,27 +267,41 @@
         "type": "outdoor",
         "address": "4748 198C Street, Langley, BC",
         "description": "Parkourový park v Penzer Action Park (ne bike park).",
-        "access": "veřejné prostranství, podmínky vstupu neověřené",
-        "mapUrl": "https://www.openstreetmap.org/?mlat=49.088258&mlon=-122.670208#map=18/49.088258/-122.670208",
-        "locationAccuracy": "střed parku (OSM), parkourová část neurčena",
+        "access": "veřejný městský park, vstup zdarma",
+        "mapUrl": "https://www.openstreetmap.org/?mlat=49.088285&mlon=-122.670414#map=19/49.088285/-122.670414",
+        "locationAccuracy": "obrys parkourové plochy (OSM 1043526470)",
         "sources": [
           {
-            "url": "https://www.openstreetmap.org/way/482556494",
-            "proves": "obrys Penzer Action Park",
+            "url": "https://www.openstreetmap.org/way/1043526470",
+            "proves": "obrys pryžové plochy, 924 m²",
+            "checked": "2026-12-20"
+          },
+          {
+            "url": "https://www.bing.com/maps?cp=49.088285~-122.670414&lvl=20&style=a",
+            "proves": "poloha a půdorys prvků, stíny pro odhad výšek",
+            "checked": "2026-12-20"
+          },
+          {
+            "url": "https://colin-macdonald-8zhd.squarespace.com/parks",
+            "proves": "plocha 10 000 sq ft, dokončení 2017",
+            "checked": "2026-12-20"
+          },
+          {
+            "url": "https://amp.cbc.ca/news/canada/british-columbia/parkour-park-langley-1.4180862",
+            "proves": "žlutý cedr, trampolína, šplhací stěny, hrazdy",
             "checked": "2026-12-20"
           }
         ],
         "status": {
-          "atlas": "čeká na ověření",
-          "plan": "čeká na podklady",
-          "game": "čeká na podklady"
+          "atlas": "hotovo",
+          "plan": "hotovo",
+          "game": "hotovo"
         },
-        "game": null,
-        "plan": null,
+        "game": "../maps/langley-penzer-park/",
+        "plan": "../maps/langley-penzer-park/plan.svg",
         "missing": [
-          "fotky nebo video s rozmístěním prvků",
-          "letecký snímek nebo plánek s rozměry",
-          "výšky prvků"
+          "fotky s rozměry nebo výkres od projektanta (výšky prvků)",
+          "snímek vyšší kvality pro tenké trubkové rámy v severní části"
         ]
       }
     },
@@ -266,8 +310,8 @@
       "geometry": {
         "type": "Point",
         "coordinates": [
-          -71.099965,
-          42.378395
+          -71.10032,
+          42.37899
         ]
       },
       "properties": {
@@ -279,27 +323,36 @@
         "type": "outdoor",
         "address": "290 Washington St, Somerville, MA",
         "description": "Parkourové prvky v Lincoln Parku.",
-        "access": "veřejné prostranství, podmínky vstupu neověřené",
-        "mapUrl": "https://www.openstreetmap.org/?mlat=42.378395&mlon=-71.099965#map=18/42.378395/-71.099965",
-        "locationAccuracy": "střed parku (OSM), parkourová část neurčena",
+        "access": "veřejný městský park, vstup zdarma",
+        "mapUrl": "https://www.openstreetmap.org/?mlat=42.37899&mlon=-71.10032#map=19/42.37899/-71.10032",
+        "locationAccuracy": "parkourová plocha odměřená z leteckého snímku",
         "sources": [
           {
-            "url": "https://www.openstreetmap.org/way/29859297",
-            "proves": "obrys Lincoln Parku",
+            "url": "https://www.bing.com/maps?cp=42.378990~-71.100320&lvl=21&style=a",
+            "proves": "obrys plochy, poloha a půdorys prvků, stíny pro odhad výšek",
+            "checked": "2026-12-20"
+          },
+          {
+            "url": "https://www.openstreetmap.org/way/784089746",
+            "proves": "poloha skateparku, k němuž plocha přiléhá",
+            "checked": "2026-12-20"
+          },
+          {
+            "url": "https://www.somervillema.gov/news/lincoln-park-renovations-be-discussed-community-meetings",
+            "proves": "parkour a skatepark jako součást rekonstrukce parku",
             "checked": "2026-12-20"
           }
         ],
         "status": {
-          "atlas": "čeká na ověření",
-          "plan": "čeká na podklady",
-          "game": "čeká na podklady"
+          "atlas": "hotovo",
+          "plan": "hotovo",
+          "game": "hotovo"
         },
-        "game": null,
-        "plan": null,
+        "game": "../maps/somerville-lincoln-park/",
+        "plan": "../maps/somerville-lincoln-park/plan.svg",
         "missing": [
-          "fotky nebo video s rozmístěním prvků",
-          "letecký snímek nebo plánek s rozměry",
-          "výšky prvků"
+          "fotky z úrovně země (výšky zdi a hrazd)",
+          "plán rekonstrukce parku s rozměry"
         ]
       }
     },
@@ -339,6 +392,7 @@
         "game": null,
         "plan": null,
         "missing": [
+          "poloha parkourové části v areálu (OSM ji nezná)",
           "fotky nebo video s rozmístěním prvků",
           "letecký snímek nebo plánek s rozměry",
           "výšky prvků"
@@ -381,6 +435,7 @@
         "game": null,
         "plan": null,
         "missing": [
+          "poloha parkourové části v areálu (OSM ji nezná)",
           "fotky nebo video s rozmístěním prvků",
           "letecký snímek nebo plánek s rozměry",
           "výšky prvků"
@@ -423,6 +478,7 @@
         "game": null,
         "plan": null,
         "missing": [
+          "čitelný letecký snímek (dostupné snímky jsou rozmazané nebo zakryté kouřem)",
           "fotky nebo video s rozmístěním prvků",
           "letecký snímek nebo plánek s rozměry",
           "výšky prvků"
