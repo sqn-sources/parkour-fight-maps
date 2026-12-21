@@ -17,10 +17,17 @@ import {
   surfaceSvg,
   texture,
   type GraphicsPass,
+  localize,
+  t,
+  type Text,
 } from '#sdk'
 import { fountain, plan } from './plan.ts'
 
-const spots = ['Start', 'Západní strana', 'Východní strana']
+// Texty pro hráče píšeš anglicky, překlady jsou volitelné: { en: '…', cs: '…' }.
+// t() přeloží texty, které už hra zná, např. t('Start') nebo t('Free training').
+const NAME: Text = { en: 'My world', cs: 'Můj svět' }
+const CITY: Text = { en: 'City', cs: 'Město' }
+const spots = [t('Start'), t('West side'), t('East side')]
 
 function build(fx: GraphicsPass) {
   // Obloha se sluncem, mlhou a stíny pokrývajícími ±25 m.
@@ -94,9 +101,12 @@ function build(fx: GraphicsPass) {
 
 export default defineMap({
   id: 'muj-svet',
-  name: 'Můj svět',
-  city: 'Město',
-  description: 'Náměstí s betonovými bloky a kašnou',
+  name: NAME,
+  city: CITY,
+  description: {
+    en: 'A square with concrete blocks and a fountain',
+    cs: 'Náměstí s betonovými bloky a kašnou',
+  },
   author: 'Tvoje jméno',
   spots,
   // Volitelné: zapne obecné testy trasy, odrazových desek a plotu pro hřiště.
@@ -129,10 +139,16 @@ export default defineMap({
     }),
   minimap: (view) =>
     courtMinimap(
-      { ...plan, name: 'Můj svět', city: 'Město', surface: surfaceSvg('rect', 16, 14, '#a49d92'), spots },
+      { ...plan, name: NAME, city: CITY, surface: surfaceSvg('rect', 16, 14, '#a49d92'), spots },
       view,
     ),
   // Vlastní text pod názvem mapy v HUD.
   status: (x, z) =>
-    (Math.hypot(x - fountain.x, z - fountain.z) < 5 ? 'U kašny' : 'Náměstí') + '   /   Volný trénink',
+    localize(
+      Math.hypot(x - fountain.x, z - fountain.z) < 5
+        ? { en: 'By the fountain', cs: 'U kašny' }
+        : { en: 'Square', cs: 'Náměstí' },
+    ) +
+    '   /   ' +
+    t('Free training'),
 })

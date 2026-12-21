@@ -10,7 +10,7 @@ import {
   parkourCount,
   type Point,
 } from './plan.ts'
-import { btn } from '#sdk'
+import { btn, localize, t } from '#sdk'
 
 export function riverMap(x: number, z: number, yaw: number, enemies: { x: number; z: number }[] = []) {
   const { left, right, north, south } = courtBounds
@@ -26,7 +26,7 @@ export function riverMap(x: number, z: number, yaw: number, enemies: { x: number
       <path d="M732 297l78 58 76-103-78-58Z" fill="#c15c3b"/></g>
       <path d="M600 216L800 366M1305 600L1327 764M375 1490H770" stroke="#f3e7c7" stroke-width="27"/>
       <g font-size="54" text-anchor="middle" fill="#afeaf4" font-style="italic">
-        <text transform="translate(490 978) rotate(-87)">Labe</text>
+        <text transform="translate(490 978) rotate(-87)">${localize({ en: 'Elbe', cs: 'Labe' })}</text>
         <text transform="translate(939 878) rotate(-42)">Orlice</text>
       </g>
       ${destinations
@@ -34,7 +34,7 @@ export function riverMap(x: number, z: number, yaw: number, enemies: { x: number
           ({ u, v, name }, i) => `<g transform="translate(${u} ${v})">
         <circle r="27" fill="#d0fa35" stroke="#0c1a21" stroke-width="5"/>
         <text y="13" text-anchor="middle" font-weight="800" font-size="40">${i + 1}</text>
-        ${[5, 6].includes(i) ? '' : `<text x="${i === 1 ? -32 : 33}" y="-28" text-anchor="${i === 1 ? 'end' : 'start'}" fill="white" stroke="#0c1a21" stroke-width="10" paint-order="stroke" font-size="48" font-weight="700">${name}</text>`}
+        ${[5, 6].includes(i) ? '' : `<text x="${i === 1 ? -32 : 33}" y="-28" text-anchor="${i === 1 ? 'end' : 'start'}" fill="white" stroke="#0c1a21" stroke-width="10" paint-order="stroke" font-size="48" font-weight="700">${localize(name)}</text>`}
       </g>`,
         )
         .join('')}
@@ -45,9 +45,9 @@ export function riverMap(x: number, z: number, yaw: number, enemies: { x: number
       </g>
     </svg>
     <div class="mapKey riverKey"><small>Hradec Králové</small><h3>Labská kotlina</h3>
-      <div><i class="you"></i>Jste zde</div><div><i class="bot"></i>Boti</div>
-      <small>Přesunout se</small>
-      ${destinations.map((spot, i) => btn('visit-' + i, `<b>${i + 1}</b> ${spot.name}`, 'row')).join('')}
+      <div><i class="you"></i>${t('You are here')}</div><div><i class="bot"></i>${t('Bots')}</div>
+      <small>${t('Travel')}</small>
+      ${destinations.map((spot, i) => btn('visit-' + i, `<b>${i + 1}</b> ${localize(spot.name)}`, 'row')).join('')}
     </div>
   </div>`
 }

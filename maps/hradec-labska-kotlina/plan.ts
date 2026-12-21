@@ -1,4 +1,4 @@
-import { rail, type Box, type Equipment } from '#sdk'
+import { localize, rail, type Box, type Equipment, type Text } from '#sdk'
 
 // Survey points traced from the north-up plan. Keep the same shoreline for
 // rendering, navigation, swimming, the fish and the in-game map.
@@ -367,26 +367,47 @@ for (const [u, v, w, d, h] of [
 ])
   block(u, v, w, d, h)
 for (let i = 0; i < 4; i++) block(1160 + i * 125, 1120 + (i % 2) * 110, 18, 14, 10)
-export const destinations = [
+export const destinations: {
+  name: Text
+  u: number
+  v: number
+  aim: [number, number]
+  pitch: number
+  depth?: number
+}[] = [
   { name: 'Hučák', u: 480, v: 401, aim: [715, 296], pitch: 0.065 },
   { name: 'Parkour', u: 277, v: 766, aim: [277, 638], pitch: -0.1 },
   { name: 'Jiráskovy sady', u: 748, v: 584, aim: [844, 637], pitch: 0.04 },
-  { name: 'Sv. Mikuláš', u: 1060, v: 600, aim: [1148, 515], pitch: 0.228 },
-  { name: 'Soutok', u: 566, v: 1465, aim: [607, 1180], pitch: -0.123 },
-  { name: 'Pod hladinou', u: 475, v: 840, aim: [482, 731], pitch: -0.15, depth: 2.1 },
-  { name: 'Přes Hučák', u: 584, v: 204, aim: [800, 366], pitch: -0.045 },
-  { name: 'Cíp sadů', u: 606, v: 1252, aim: [596, 1410], pitch: -0.14 },
+  { name: { en: 'St. Nicholas', cs: 'Sv. Mikuláš' }, u: 1060, v: 600, aim: [1148, 515], pitch: 0.228 },
+  { name: { en: 'Confluence', cs: 'Soutok' }, u: 566, v: 1465, aim: [607, 1180], pitch: -0.123 },
+  {
+    name: { en: 'Under the surface', cs: 'Pod hladinou' },
+    u: 475,
+    v: 840,
+    aim: [482, 731],
+    pitch: -0.15,
+    depth: 2.1,
+  },
+  { name: { en: 'Across Hučák', cs: 'Přes Hučák' }, u: 584, v: 204, aim: [800, 366], pitch: -0.045 },
+  { name: { en: 'Tip of the gardens', cs: 'Cíp sadů' }, u: 606, v: 1252, aim: [596, 1410], pitch: -0.14 },
 ]
+/** Name of the place at x, z for the HUD. */
 export function location(x: number, z: number) {
-  if (southBridge(x, z)) return 'Most U Soutoku'
-  if (deck(x, z)) return 'Most Hučák'
-  if (footbridge(x, z)) return 'Lávka přes Orlici'
-  if (z > Z(1160) && x > X(500) && x < X(720)) return 'Soutok Labe a Orlice'
-  if (z < Z(404) && Math.abs(across(x, z) - 25) < 33) return 'Malá vodní elektrárna Hučák'
-  if (Math.hypot(x - X(270), z - Z(680)) < 17) return 'Parkourové hřiště'
-  if (Math.hypot(x - X(1148), z - Z(515)) < 22) return 'Kostel sv. Mikuláše'
+  return localize(place(x, z))
+}
+function place(x: number, z: number): Text {
+  if (southBridge(x, z)) return { en: 'U Soutoku bridge', cs: 'Most U Soutoku' }
+  if (deck(x, z)) return { en: 'Hučák bridge', cs: 'Most Hučák' }
+  if (footbridge(x, z)) return { en: 'Footbridge over the Orlice', cs: 'Lávka přes Orlici' }
+  if (z > Z(1160) && x > X(500) && x < X(720))
+    return { en: 'Confluence of the Elbe and the Orlice', cs: 'Soutok Labe a Orlice' }
+  if (z < Z(404) && Math.abs(across(x, z) - 25) < 33)
+    return { en: 'Hučák hydroelectric plant', cs: 'Malá vodní elektrárna Hučák' }
+  if (Math.hypot(x - X(270), z - Z(680)) < 17) return { en: 'Parkour park', cs: 'Parkourové hřiště' }
+  if (Math.hypot(x - X(1148), z - Z(515)) < 22)
+    return { en: 'St. Nicholas Church', cs: 'Kostel sv. Mikuláše' }
+  const areas: Text[] = ['Labská kotlina', 'Jiráskovy sady', { en: 'Orlice avenue', cs: 'Alej u Orlice' }]
   return (
-    ['Labská kotlina', 'Jiráskovy sady', 'Alej u Orlice'][land(x, z)] ??
-    (x > X(620) && z < Z(1290) && z > Z(450) ? 'Orlice' : 'Labe')
+    areas[land(x, z)] ?? (x > X(620) && z < Z(1290) && z > Z(450) ? 'Orlice' : { en: 'Elbe', cs: 'Labe' })
   )
 }

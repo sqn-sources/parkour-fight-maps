@@ -10,13 +10,28 @@ export default defineCourt({ ... })
 
 Souřadnice jsou v metrech. Osa x míří na východ, osa z na jih a y nahoru. Úhel `yaw` 0 znamená pohled na sever (−z), kladný úhel otáčí doleva.
 
+## Texty a překlady
+
+Hra je výchozí v angličtině a hráč si v nastavení může vybrat jiný jazyk. Každý text, který hráč uvidí (`name`, `city`, `description`, `spots`, `status`, texty v plánku), je typu `Text`:
+
+```ts
+name: 'Penzer Park' // řetězec je anglický text, vhodný pro vlastní jména
+description: { en: 'Steel cubes on tartan', cs: 'Ocelové krychle na tartanu', de: 'Stahlwürfel auf Tartan' }
+```
+
+Angličtina (`en`) je povinná, ostatní jazyky volitelné. Chybějící překlad hra nahradí angličtinou. Jazyky jsou v `languages` (`en`, `cs`, `de`, `es`, `fr`, `pl`, `pt`, `ru`, `zh`, `ja`).
+
+- `localize(text)` vrátí řetězec v jazyce hráče, hodí se pro vlastní HTML plánku a `status`.
+- `t('Start')` přeloží text, který už zná hra, např. `'Start'`, `'West side'`, `'East side'`, `'Free training'`, `'You are here'`, `'Bots'`, `'Travel'`. Neznámý text vrátí beze změny.
+- `language()` vrátí kód zvoleného jazyka.
+
 ## `defineCourt(spec)` – hřiště z dat
 
 Postaví celou mapu oploceného hřiště: povrch, skutečné prvky zvětšené pětkrát, číslovanou trasu po věžích, boční trasy s odrazovými deskami, park se stromy, plot, lavičky, náhled v menu, plánek a zóny pro boty. Vzor je v [`templates/hriste`](../templates/hriste/index.ts).
 
 | Pole | Význam |
 | --- | --- |
-| `id`, `name`, `city`, `description` | Identifikátor (malá písmena, číslice, pomlčky) a texty do menu. |
+| `id`, `name`, `city`, `description` | Identifikátor (malá písmena, číslice, pomlčky) a texty do menu (`Text`, viz výše). |
 | `author?`, `order?` | Autor do menu, pořadí v menu (komunitní mapy mají výchozí 100). |
 | `shape` | `'oval'` nebo `'rect'`, tvar povrchu hřiště. |
 | `size` | `[poloviční šířka, poloviční hloubka]` skutečného povrchu v metrech. |
@@ -60,7 +75,7 @@ Pro mapy, které se do hřiště nevejdou: řeky, mosty, střechy, terén. Vzory
 | Pole | Význam |
 | --- | --- |
 | `id`, `name`, `city`, `description`, `author?`, `order?` | Stejně jako u hřiště. |
-| `spots` | Názvy míst pro přesun z plánku. Index 0 je start. |
+| `spots` | Názvy míst (`Text`) pro přesun z plánku. Index 0 je start. |
 | `startSpot?` | Místo pro první spawn a každý respawn, výchozí 0. |
 | `water?` | Mapa má hlubokou vodu, nápověda ovládání pak ukáže plavání. |
 | `build(fx)` | Postaví 3D scénu a vrátí `{ scene, solids, render(renderer, camera, čas, kvalita) }`. Běží jen v prohlížeči, jednou za hru. |
@@ -68,7 +83,7 @@ Pro mapy, které se do hřiště nevejdou: řeky, mosty, střechy, terén. Vzory
 | `bots` | `{ zones, ground?, walkable? }`: osm kruhů `[x, z, poloměr]`, výška terénu (NaN = voda) a omezení pohybu botů. |
 | `preview()` | SVG pro menu s `viewBox="0 0 320 194"`. Pomůže `isoPreview()`. |
 | `minimap(view)` | HTML plánku pro klávesu M s tlačítkem `visit-<index>` pro každé místo. Pomůže `courtMinimap()` a `btn()`. |
-| `status?(x, z, výškaKamery)` | Text pod názvem mapy v HUD. |
+| `status?(x, z, výškaKamery)` | `Text` pod názvem mapy v HUD, výchozí „město / Free training“. |
 | `court?` | Volitelný `CourtPlan`, zapne testy trasy, odrazových desek a plotu. |
 
 ## Pomocné funkce v `#sdk`

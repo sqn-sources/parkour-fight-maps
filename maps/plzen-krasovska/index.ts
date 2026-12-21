@@ -17,6 +17,7 @@ import {
   type Box,
   type CourtPlan,
   type GraphicsPass,
+  t,
 } from '#sdk'
 import { cesty, dily, obrys, okoli, povrch, trasa, vstupy, zony } from './prvky.ts'
 
@@ -37,7 +38,7 @@ export const plan: CourtPlan = {
   bounds: PARK,
 }
 
-const spots = ['Start', 'Západní okraj', 'Východní okraj']
+const spots = [t('Start'), t('West side'), t('East side')]
 
 /** Stromy parku. Do hřiště ani na cesty nezasahují. */
 const stromy: [number, number, number][] = [
@@ -219,8 +220,10 @@ export default defineMap({
   id: 'plzen-krasovska',
   name: NAME,
   city: CITY,
-  description:
-    'Největší parkourové hřiště v Česku: ocelové krychle, betonové rámy, šedé bloky a trámy na tartanu',
+  description: {
+    en: 'The largest parkour park in Czechia: steel cubes, concrete frames, grey blocks and beams on tartan',
+    cs: 'Největší parkourové hřiště v Česku: ocelové krychle, betonové rámy, šedé bloky a trámy na tartanu',
+  },
   author: 'Parkour & Fight',
   order: 10,
   spots,
@@ -250,5 +253,5 @@ export default defineMap({
         .map(([x, z]) => [x, z]),
     }),
   minimap: (view) => courtMinimap({ ...plan, name: NAME, city: CITY, surface, spots }, view),
-  status: () => 'Krašovská' + '   /   Volný trénink',
+  status: () => 'Krašovská' + '   /   ' + t('Free training'),
 })

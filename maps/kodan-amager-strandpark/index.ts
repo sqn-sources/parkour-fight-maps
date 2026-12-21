@@ -17,11 +17,13 @@ import {
   type Box,
   type CourtPlan,
   type GraphicsPass,
+  t,
+  type Text,
 } from '#sdk'
 import { cesty, dily, obrys, okoli, povrch, trasa, vstupy, zony } from './prvky.ts'
 
 const NAME = 'Amager Strandpark'
-const CITY = 'Kodaň'
+const CITY: Text = { en: 'Copenhagen', cs: 'Kodaň' }
 const HW = 14.5
 const HD = 15.84
 /** Park kolem hřiště, kam hráč smí (poloviční rozměry). */
@@ -37,7 +39,7 @@ export const plan: CourtPlan = {
   bounds: PARK,
 }
 
-const spots = ['Start', 'Západní okraj', 'Východní okraj']
+const spots = [t('Start'), t('West side'), t('East side')]
 
 /** Stromy parku. Do hřiště ani na cesty nezasahují. */
 const stromy: [number, number, number][] = [
@@ -209,7 +211,10 @@ export default defineMap({
   id: 'kodan-amager-strandpark',
   name: NAME,
   city: CITY,
-  description: 'Parkourové stěny a blok na písku u promenády Amager Strandparku',
+  description: {
+    en: 'Parkour walls and a block on the sand by the Amager Strandpark promenade',
+    cs: 'Parkourové stěny a blok na písku u promenády Amager Strandparku',
+  },
   author: 'Parkour & Fight',
   order: 33,
   spots,
@@ -239,5 +244,5 @@ export default defineMap({
         .map(([x, z]) => [x, z]),
     }),
   minimap: (view) => courtMinimap({ ...plan, name: NAME, city: CITY, surface, spots }, view),
-  status: () => 'Amager Strandpark' + '   /   Volný trénink',
+  status: () => 'Amager Strandpark' + '   /   ' + t('Free training'),
 })

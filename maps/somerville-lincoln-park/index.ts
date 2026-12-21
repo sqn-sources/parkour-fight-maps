@@ -17,6 +17,7 @@ import {
   type Box,
   type CourtPlan,
   type GraphicsPass,
+  t,
 } from '#sdk'
 import { cesty, dily, obrys, okoli, povrch, trasa, vstupy, zony } from './prvky.ts'
 
@@ -37,7 +38,7 @@ export const plan: CourtPlan = {
   bounds: PARK,
 }
 
-const spots = ['Start', 'Západní okraj', 'Východní okraj']
+const spots = [t('Start'), t('West side'), t('East side')]
 
 /** Stromy parku. Do hřiště ani na cesty nezasahují. */
 const stromy: [number, number, number][] = [
@@ -209,7 +210,10 @@ export default defineMap({
   id: 'somerville-lincoln-park',
   name: NAME,
   city: CITY,
-  description: 'Parkourová plocha mezi basketbalem a skateparkem: stupňovitá betonová zeď, hrazdy a bloky',
+  description: {
+    en: 'Parkour area between the basketball court and the skatepark: a stepped concrete wall, bars and blocks',
+    cs: 'Parkourová plocha mezi basketbalem a skateparkem: stupňovitá betonová zeď, hrazdy a bloky',
+  },
   author: 'Parkour & Fight',
   order: 31,
   spots,
@@ -239,5 +243,5 @@ export default defineMap({
         .map(([x, z]) => [x, z]),
     }),
   minimap: (view) => courtMinimap({ ...plan, name: NAME, city: CITY, surface, spots }, view),
-  status: () => 'Lincoln Park' + '   /   Volný trénink',
+  status: () => 'Lincoln Park' + '   /   ' + t('Free training'),
 })

@@ -17,11 +17,14 @@ import {
   type Box,
   type CourtPlan,
   type GraphicsPass,
+  t,
+  localize,
+  type Text,
 } from '#sdk'
 import { cesty, dily, obrys, okoli, povrch, trasa, vstupy, zony } from './prvky.ts'
 
 const NAME = 'Výstaviště'
-const CITY = 'Praha 7'
+const CITY: Text = { en: 'Prague 7', cs: 'Praha 7' }
 const HW = 31.15
 const HD = 6.75
 /** Park kolem hřiště, kam hráč smí (poloviční rozměry). */
@@ -37,7 +40,8 @@ export const plan: CourtPlan = {
   bounds: PARK,
 }
 
-const spots = ['Start', 'Západní okraj', 'Východní okraj']
+const spotName: Text = { en: 'Na Výstavišti parkour park', cs: 'Parkourové hřiště Na Výstavišti' }
+const spots = [t('Start'), t('West side'), t('East side')]
 
 /** Stromy parku. Do hřiště ani na cesty nezasahují. */
 const stromy: [number, number, number][] = [
@@ -249,8 +253,10 @@ export default defineMap({
   id: 'praha',
   name: NAME,
   city: CITY,
-  description:
-    'Protáhlé tartanové hřiště ve stínu stromů: betonová kostka, lomené stěny, dřevěné rámy a hrazdy',
+  description: {
+    en: 'A long tartan park in the shade of trees: a concrete cube, angled walls, wooden frames and bars',
+    cs: 'Protáhlé tartanové hřiště ve stínu stromů: betonová kostka, lomené stěny, dřevěné rámy a hrazdy',
+  },
   author: 'Parkour & Fight',
   order: 2,
   spots,
@@ -280,5 +286,5 @@ export default defineMap({
         .map(([x, z]) => [x, z]),
     }),
   minimap: (view) => courtMinimap({ ...plan, name: NAME, city: CITY, surface, spots }, view),
-  status: () => 'Parkourové hřiště Na Výstavišti' + '   /   Volný trénink',
+  status: () => localize(spotName) + '   /   ' + t('Free training'),
 })

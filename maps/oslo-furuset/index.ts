@@ -17,6 +17,7 @@ import {
   type Box,
   type CourtPlan,
   type GraphicsPass,
+  t,
 } from '#sdk'
 import { cesty, dily, obrys, okoli, povrch, trasa, vstupy, zony } from './prvky.ts'
 
@@ -37,7 +38,7 @@ export const plan: CourtPlan = {
   bounds: PARK,
 }
 
-const spots = ['Start', 'Západní okraj', 'Východní okraj']
+const spots = [t('Start'), t('West side'), t('East side')]
 
 /** Stromy parku. Do hřiště ani na cesty nezasahují. */
 const stromy: [number, number, number][] = [
@@ -209,7 +210,10 @@ export default defineMap({
   id: 'oslo-furuset',
   name: NAME,
   city: CITY,
-  description: 'Parkourové lešení z ocelových tyčí a vysoké kůly na štěrku ve Verdensparken',
+  description: {
+    en: 'Steel pole parkour scaffolding and tall posts on gravel in Verdensparken',
+    cs: 'Parkourové lešení z ocelových tyčí a vysoké kůly na štěrku ve Verdensparken',
+  },
   author: 'Parkour & Fight',
   order: 32,
   spots,
@@ -239,5 +243,5 @@ export default defineMap({
         .map(([x, z]) => [x, z]),
     }),
   minimap: (view) => courtMinimap({ ...plan, name: NAME, city: CITY, surface, spots }, view),
-  status: () => 'Furuset parkourpark' + '   /   Volný trénink',
+  status: () => 'Furuset parkourpark' + '   /   ' + t('Free training'),
 })

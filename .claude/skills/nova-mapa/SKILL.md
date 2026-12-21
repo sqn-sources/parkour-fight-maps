@@ -31,7 +31,7 @@ pnpm new <mesto-nazev> [--template vlastni-svet] [--shared]
 
 Projdi pole ve stejném pořadí. Význam všech polí je v `docs/map-api.md` a typ `CourtSpec` v `sdk/index.d.ts`.
 
-1. `name`, `city`, `description` (jedna věta do menu), `author`.
+1. `name`, `city`, `description` (jedna věta do menu) anglicky, s českým překladem jako `{ en: '…', cs: '…' }`, a `author`.
 2. `shape` (`'oval'` / `'rect'`) a `size`: poloviční šířka a hloubka skutečného povrchu v metrech.
 3. `training`: skutečné prvky vůči středu hřiště.
    - `piece(druh, x, z, šířka, hloubka, výška)`, druhy `panel`, `vault`, `slope`, `print`, `beam`, `post`.
