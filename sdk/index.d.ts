@@ -18,7 +18,10 @@ type Kit = {
     skin?: number;
 };
 declare function stats(kit: Kit, outfit?: number): {
+    jumps: number;
     triple: boolean;
+    health: number;
+    damage: number;
     pellets: number;
     cone: number;
     burst: number;
@@ -34,12 +37,14 @@ declare function stats(kit: Kit, outfit?: number): {
     reload: number;
     name: string;
     type: string;
-    damage: number;
     rpm: number;
     auto: boolean;
     length: number;
 } | {
+    jumps: number;
     triple: boolean;
+    health: number;
+    damage: number;
     pellets: number;
     cone: number;
     burst: number;
@@ -55,12 +60,14 @@ declare function stats(kit: Kit, outfit?: number): {
     reload: number;
     name: string;
     type: string;
-    damage: number;
     rpm: number;
     auto: boolean;
     length: number;
 } | {
+    jumps: number;
     triple: boolean;
+    health: number;
+    damage: number;
     pellets: number;
     cone: number;
     burst: number;
@@ -76,7 +83,6 @@ declare function stats(kit: Kit, outfit?: number): {
     reload: number;
     name: string;
     type: string;
-    damage: number;
     rpm: number;
     auto: boolean;
     length: number;
@@ -200,6 +206,7 @@ declare class Movement {
     holster: number;
     step: number;
     roll: number;
+    airJumps: number;
     doubleJumped: boolean;
     tripleJumped: boolean;
     private wallGrace;
