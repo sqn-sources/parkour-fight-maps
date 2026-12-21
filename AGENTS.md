@@ -19,7 +19,7 @@ Tento repozitář obsahuje komunitní mapy pro hru Parkour & Fight. Mapy se vyv�
 - Hotová mapa musí projít `pnpm test` i `pnpm check`. Nikdy nevypínej ani neupravuj testy, aby prošly. Oprav mapu.
 - Grafiku kresli kódem. Nestahuj ani nevkládej obrázky, modely, loga ani textury z internetu.
 - Do `main` nepushuj přímo. Sdílení vždy přes větev a pull request (skill `sdileni-mapy`).
-- Texty ve hře a dokumentace jsou česky. Komentáře v kódu mohou být česky nebo anglicky.
+- Texty ve hře jsou anglicky, překlady přidávej jako `{ en: '…', cs: '…' }` (viz [Texty a překlady](docs/map-api.md#texty-a-překlady)). Dokumentace je česky. Komentáře v kódu mohou být česky nebo anglicky.
 
 ## Příkazy
 

@@ -212,6 +212,47 @@ declare class BarGrip {
     update(p: Movement, dt: number, held: boolean): boolean;
 }
 
+/** Languages of the game, each named in its own language. English is the default. */
+declare const languages: readonly [{
+    readonly code: "en";
+    readonly name: "English";
+}, {
+    readonly code: "cs";
+    readonly name: "Čeština";
+}, {
+    readonly code: "de";
+    readonly name: "Deutsch";
+}, {
+    readonly code: "es";
+    readonly name: "Español";
+}, {
+    readonly code: "fr";
+    readonly name: "Français";
+}, {
+    readonly code: "pl";
+    readonly name: "Polski";
+}, {
+    readonly code: "pt";
+    readonly name: "Português (Brasil)";
+}, {
+    readonly code: "ru";
+    readonly name: "Русский";
+}, {
+    readonly code: "zh";
+    readonly name: "简体中文";
+}, {
+    readonly code: "ja";
+    readonly name: "日本語";
+}];
+type Language = (typeof languages)[number]['code'];
+/**
+ * A text shown to players: plain English, or English with translations, e.g.
+ * `{ en: 'West edge', cs: 'Západní okraj' }`. English is required.
+ */
+type Text = string | ({
+    en: string;
+} & Partial<Record<Language, string>>);
+
 /** The game's renderer with post-processing, as a map's render() uses it. */
 interface GraphicsPass {
     /** Planar reflection of the scene for water surfaces. */
@@ -258,18 +299,22 @@ type MinimapView = {
 interface MapDefinition {
     /** Unique, stable identifier: lowercase letters, digits and dashes. */
     id: string;
-    /** Name of the playground shown in the menu and in the HUD. */
-    name: string;
+    /**
+     * Name of the playground shown in the menu and in the HUD. Every text a player
+     * sees is a `Text`: English, optionally with translations, e.g.
+     * `{ en: 'West edge', cs: 'Západní okraj' }`.
+     */
+    name: Text;
     /** City or district. */
-    city: string;
+    city: Text;
     /** One sentence for the map menu. */
-    description: string;
+    description: Text;
     /** Author or authors, shown in the menu. */
     author?: string;
     /** Lower numbers come first in the menu. Community maps default to 100. */
     order?: number;
     /** Names of the travel spots offered on the overhead map. Index 0 is the start. */
-    spots: string[];
+    spots: Text[];
     /** Spot used for the first spawn and every respawn. Defaults to 0. */
     startSpot?: number;
     /** The map has deep water: the controls help then lists swimming. */
@@ -283,8 +328,8 @@ interface MapDefinition {
     preview(): string;
     /** Overhead map with a `visit-<index>` button for every spot. */
     minimap(view: MinimapView): string;
-    /** Line under the map name in the HUD. Defaults to "<city> / Volný trénink". */
-    status?(x: number, z: number, cameraY: number): string;
+    /** Line under the map name in the HUD. Defaults to "<city> / Free training". */
+    status?(x: number, z: number, cameraY: number): Text;
 }
 
 /** Number of roaming training bots, i.e. the number of bot zones a map needs. */

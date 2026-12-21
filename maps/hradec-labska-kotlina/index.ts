@@ -22,7 +22,10 @@ export default defineMap({
   id: 'kotlina',
   name: 'Labská kotlina',
   city: 'Hradec Králové',
-  description: 'Parkour u Labe, most Hučák a Jiráskovy sady',
+  description: {
+    en: 'Parkour by the Elbe, the Hučák bridge and Jirásek Gardens',
+    cs: 'Parkour u Labe, most Hučák a Jiráskovy sady',
+  },
   author: 'Parkour & Fight',
   order: 1,
   water: true,

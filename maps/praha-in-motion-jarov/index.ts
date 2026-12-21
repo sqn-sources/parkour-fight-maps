@@ -23,6 +23,9 @@ import {
   type CourtPlan,
   type Equipment,
   type GraphicsPass,
+  t,
+  localize,
+  type Text,
 } from '#sdk'
 import { dily, hala, prekazky, trasa, vstup } from './prvky.ts'
 
@@ -36,9 +39,15 @@ export const plan: CourtPlan = {
   bounds: { x: hala.x - 0.05, z: hala.z - 0.05 },
 }
 
-const spots = ['Start', 'Čelo haly', 'Vstup a jáma']
+const spots: Text[] = [
+  t('Start'),
+  { en: 'Front of the hall', cs: 'Čelo haly' },
+  { en: 'Entrance and pit', cs: 'Vstup a jáma' },
+]
+const atPit: Text = { en: 'By the foam pit', cs: 'U molitanové jámy' }
+const hall: Text = { en: 'Parkour hall', cs: 'Parkourová hala' }
 const NAME = 'In Motion Jarov'
-const CITY = 'Praha'
+const CITY: Text = { en: 'Prague', cs: 'Praha' }
 const pit = prekazky.find((p) => p.id === 'P02')!
 const carpet = prekazky.find((p) => p.id === 'P01')!
 
@@ -301,7 +310,10 @@ export default defineMap({
   id: 'praha-in-motion-jarov',
   name: NAME,
   city: CITY,
-  description: 'Krytá hala z překližky: plošiny po obvodu, molitanová jáma a gymnastický pás',
+  description: {
+    en: 'Indoor plywood hall: platforms around the edge, a foam pit and a tumbling track',
+    cs: 'Krytá hala z překližky: plošiny po obvodu, molitanová jáma a gymnastický pás',
+  },
   author: 'Parkour & Fight',
   spots,
   court: plan,
@@ -329,5 +341,5 @@ export default defineMap({
     }),
   minimap: (view) => courtMinimap({ ...plan, name: NAME, city: CITY, surface, spots }, view),
   status: (x, z) =>
-    (Math.hypot(x - pit.x, z - pit.z) < 4 ? 'U molitanové jámy' : 'Parkourová hala') + '   /   Volný trénink',
+    localize(Math.hypot(x - pit.x, z - pit.z) < 4 ? atPit : hall) + '   /   ' + t('Free training'),
 })

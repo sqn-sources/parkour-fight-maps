@@ -22,7 +22,7 @@ Co jednotlivé testy znamenají a jak je opravit:
 | Test | Oprava |
 | --- | --- |
 | `unique id ... listed in the menu` | Změň `id` na unikátní, malá písmena, číslice, pomlčky. Náhled musí být jiný než u ostatních map. |
-| `metadata, preview and overhead map` | Vyplň `name`, `city`, `description`. V plánku musí být tlačítko `visit-<i>` a název pro každé místo ze `spots`. Hledej `NaN` nebo `undefined` ve výpočtech SVG. |
+| `metadata, preview and overhead map` | Vyplň `name`, `city`, `description` anglicky, případně s překlady `{ en, cs }`. V plánku musí být tlačítko `visit-<i>` a název pro každé místo ze `spots`. Hledej `NaN` nebo `undefined` ve výpočtech SVG. |
 | `the scene builds` | `build()` spadl nebo některá kolize má `NaN`. Hledej dělení nulou a chybějící hodnoty. |
 | `every travel spot is a stable place` | Spawn stojí v překážce, na hraně nebo ve vzduchu. Posuň místo nebo prvek. |
 | `high bars support a pull-up` | Kolem hrazdy chybí 0,8 m volného místa z obou stran, nebo je nad ní překážka. |

@@ -17,6 +17,8 @@ import {
   type CourtPlan,
   type Equipment,
   type GraphicsPass,
+  t,
+  type Text,
 } from '#sdk'
 import { dily, hala, trasa, vstupy, zony } from './prvky.ts'
 
@@ -30,9 +32,9 @@ export const plan: CourtPlan = {
   bounds: { x: hala.x - 0.05, z: hala.z - 0.05 },
 }
 
-const spots = ['Start', 'Západní část haly', 'Východní část haly']
+const spots = [t('Start'), t('West side'), t('East side')]
 const NAME = 'PKGen Republic'
-const CITY = 'Londýn'
+const CITY: Text = { en: 'London', cs: 'Londýn' }
 const FLOOR = 0x2a2b2e
 const WALL = 0xeeeeec
 const WAINSCOT = 0xdcdcd8
@@ -154,8 +156,10 @@ export default defineMap({
   id: 'londyn-pkgen-republic',
   name: NAME,
   city: CITY,
-  description:
-    'Hala Parkour Generations: překližkové stěny s červeným lešením, lešenářská krychle a ringy na černé pryži',
+  description: {
+    en: 'Parkour Generations hall: plywood walls with red scaffolding, a scaffold cube and rings on black rubber',
+    cs: 'Hala Parkour Generations: překližkové stěny s červeným lešením, lešenářská krychle a ringy na černé pryži',
+  },
   author: 'Parkour & Fight',
   order: 40,
   spots,
@@ -176,5 +180,5 @@ export default defineMap({
   },
   preview: () => isoPreview({ pieces: dily, zoom: 8.33, grass: '#3b3a37', surface, trees: [] }),
   minimap: (view) => courtMinimap({ ...plan, name: NAME, city: CITY, surface, spots }, view),
-  status: () => 'Parkour Generations, Republic' + '   /   Volný trénink',
+  status: () => 'Parkour Generations, Republic' + '   /   ' + t('Free training'),
 })

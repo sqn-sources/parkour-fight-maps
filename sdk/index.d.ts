@@ -225,6 +225,59 @@ declare class Movement {
     get stowed(): boolean;
 }
 
+/** Languages of the game, each named in its own language. English is the default. */
+declare const languages: readonly [{
+    readonly code: "en";
+    readonly name: "English";
+}, {
+    readonly code: "cs";
+    readonly name: "Čeština";
+}, {
+    readonly code: "de";
+    readonly name: "Deutsch";
+}, {
+    readonly code: "es";
+    readonly name: "Español";
+}, {
+    readonly code: "fr";
+    readonly name: "Français";
+}, {
+    readonly code: "pl";
+    readonly name: "Polski";
+}, {
+    readonly code: "pt";
+    readonly name: "Português (Brasil)";
+}, {
+    readonly code: "ru";
+    readonly name: "Русский";
+}, {
+    readonly code: "zh";
+    readonly name: "简体中文";
+}, {
+    readonly code: "ja";
+    readonly name: "日本語";
+}];
+type Language = (typeof languages)[number]['code'];
+/**
+ * A text shown to players: plain English, or English with translations, e.g.
+ * `{ en: 'West edge', cs: 'Západní okraj' }`. English is required.
+ */
+type Text = string | ({
+    en: string;
+} & Partial<Record<Language, string>>);
+/** The language of this session. */
+declare const language: () => "en" | "cs" | "de" | "es" | "fr" | "pl" | "pt" | "ru" | "zh" | "ja";
+/**
+ * Translates an English text. `{name}` placeholders are filled from `values`;
+ * a translation with plural forms picks the form for `values.n`.
+ * Always pass a string literal, so that the locale tests can find every text.
+ * Maps get it from the SDK, but it only knows the game's own texts: a map's
+ * own texts are `Text` objects such as `{ en: 'Pit', cs: 'Jáma' }`.
+ */
+declare function t(english: string, values?: Record<string, string | number>): string;
+/** The text in the current language, or in English when it has no translation. */
+declare function localize(text: Text): string;
+
 /** The game's renderer with post-processing, as a map's render() uses it. */
 interface GraphicsPass {
     /** Planar reflection of the scene for water surfaces. */
@@ -271,18 +324,22 @@ type MinimapView = {
 interface MapDefinition {
     /** Unique, stable identifier: lowercase letters, digits and dashes. */
     id: string;
-    /** Name of the playground shown in the menu and in the HUD. */
-    name: string;
+    /**
+     * Name of the playground shown in the menu and in the HUD. Every text a player
+     * sees is a `Text`: English, optionally with translations, e.g.
+     * `{ en: 'West edge', cs: 'Západní okraj' }`.
+     */
+    name: Text;
     /** City or district. */
-    city: string;
+    city: Text;
     /** One sentence for the map menu. */
-    description: string;
+    description: Text;
     /** Author or authors, shown in the menu. */
     author?: string;
     /** Lower numbers come first in the menu. Community maps default to 100. */
     order?: number;
     /** Names of the travel spots offered on the overhead map. Index 0 is the start. */
-    spots: string[];
+    spots: Text[];
     /** Spot used for the first spawn and every respawn. Defaults to 0. */
     startSpot?: number;
     /** The map has deep water: the controls help then lists swimming. */
@@ -296,8 +353,8 @@ interface MapDefinition {
     preview(): string;
     /** Overhead map with a `visit-<index>` button for every spot. */
     minimap(view: MinimapView): string;
-    /** Line under the map name in the HUD. Defaults to "<city> / Volný trénink". */
-    status?(x: number, z: number, cameraY: number): string;
+    /** Line under the map name in the HUD. Defaults to "<city> / Free training". */
+    status?(x: number, z: number, cameraY: number): Text;
 }
 /** Identity helper that type-checks a map definition. */
 declare function defineMap<M extends MapDefinition>(map: M): M;
@@ -401,8 +458,8 @@ type PreviewSpec = {
 };
 declare function isoPreview(spec: PreviewSpec): string;
 type CourtMinimapSpec = {
-    name: string;
-    city: string;
+    name: Text;
+    city: Text;
     halfWidth: number;
     halfDepth: number;
     bounds: {
@@ -414,7 +471,7 @@ type CourtMinimapSpec = {
     pads: Launch[];
     /** SVG of the surface (see `surfaceSvg`). */
     surface: string;
-    spots: string[];
+    spots: Text[];
 };
 /** Overhead map of a court with the route, launch pads, bots and travel buttons. */
 declare function courtMinimap(spec: CourtMinimapSpec, { x, z, yaw, enemies }: MinimapView): string;
@@ -432,9 +489,9 @@ type SceneryContext = {
 };
 type CourtSpec = {
     id: string;
-    name: string;
-    city: string;
-    description: string;
+    name: Text;
+    city: Text;
+    description: Text;
     author?: string;
     order?: number;
     /** Shape of the playground surface. */
@@ -526,5 +583,5 @@ declare const waterShader: string;
 /** Starts the full game in the page's #app element with these maps in Parkour Maps. */
 declare function startGame(entries: [path: string, map: MapDefinition | undefined][]): Promise<void>;
 
-export { Batch, CourtWalk, Movement, btn, courseBlocks, courtMinimap, courtPlan, defineCourt, defineMap, enlargement, equipment, exerciseBars, eye, grove, isoPreview, markings, outdoors, piece, rail, railFeet, randomSequence, routeMarks, startGame, surfaceSvg, texture, towerCourse, waterShader };
-export type { BotArea, Box, CourtMinimapSpec, CourtPlan, CourtSpec, Equipment, ExerciseBar, GraphicsPass, Launch, MapDefinition, MapWalk, MapWorld, MinimapView, PreviewSpec, SceneryContext, SideRun, Stats, Step, SurfaceShape, TowerStyle, Zone };
+export { Batch, CourtWalk, Movement, btn, courseBlocks, courtMinimap, courtPlan, defineCourt, defineMap, enlargement, equipment, exerciseBars, eye, grove, isoPreview, language, languages, localize, markings, outdoors, piece, rail, railFeet, randomSequence, routeMarks, startGame, surfaceSvg, t, texture, towerCourse, waterShader };
+export type { BotArea, Box, CourtMinimapSpec, CourtPlan, CourtSpec, Equipment, ExerciseBar, GraphicsPass, Language, Launch, MapDefinition, MapWalk, MapWorld, MinimapView, PreviewSpec, SceneryContext, SideRun, Stats, Step, SurfaceShape, Text, TowerStyle, Zone };

@@ -17,6 +17,7 @@ import {
   type Box,
   type CourtPlan,
   type GraphicsPass,
+  t,
 } from '#sdk'
 import { cesty, dily, obrys, okoli, povrch, trasa, vstupy, zony } from './prvky.ts'
 
@@ -37,7 +38,7 @@ export const plan: CourtPlan = {
   bounds: PARK,
 }
 
-const spots = ['Start', 'Západní okraj', 'Východní okraj']
+const spots = [t('Start'), t('West side'), t('East side')]
 
 /** Stromy parku. Do hřiště ani na cesty nezasahují. */
 const stromy: [number, number, number][] = [
@@ -209,7 +210,10 @@ export default defineMap({
   id: 'langley-penzer-park',
   name: NAME,
   city: CITY,
-  description: 'Největší venkovní parkourový park Kanady: trámy a plošiny ze žlutého cedru na pryži',
+  description: {
+    en: "Canada's largest outdoor parkour park: yellow cedar beams and platforms on rubber",
+    cs: 'Největší venkovní parkourový park Kanady: trámy a plošiny ze žlutého cedru na pryži',
+  },
   author: 'Parkour & Fight',
   order: 30,
   spots,
@@ -239,5 +243,5 @@ export default defineMap({
         .map(([x, z]) => [x, z]),
     }),
   minimap: (view) => courtMinimap({ ...plan, name: NAME, city: CITY, surface, spots }, view),
-  status: () => 'Penzer Park' + '   /   Volný trénink',
+  status: () => 'Penzer Park' + '   /   ' + t('Free training'),
 })

@@ -44,9 +44,10 @@ function scenery({ batch: b, court }: SceneryContext) {
 
 export default defineCourt({
   id: 'moje-hriste',
-  name: 'Moje hřiště',
-  city: 'Město',
-  description: 'Krátký popis hřiště do menu',
+  // Texty pro hráče píšeš anglicky. Překlady jsou volitelné: { en: '…', cs: '…', de: '…' }.
+  name: 'My park',
+  city: { en: 'City', cs: 'Město' },
+  description: { en: 'Short description for the menu', cs: 'Krátký popis hřiště do menu' },
   author: 'Tvoje jméno',
   shape: 'rect',
   size: [6, 5], // poloviční šířka a hloubka skutečného povrchu v metrech

@@ -1,6 +1,7 @@
 // Testy specifické pro Labskou kotlinu. Obecné kontroly každé mapy jsou v tests/maps.test.mjs.
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
+import { localize } from '#sdk'
 import { kit, standAtBar, step, barsOf } from '#sdk/testing'
 import { RiverWalk } from './walk.ts'
 import { anatomy, shoals, species } from './fish.ts'
@@ -90,7 +91,7 @@ test('every map destination has a valid spawn and matching travel action', () =>
     assert.ok(Number.isFinite(walk.body.y))
     assert.equal(!!s.depth, walk.swimming)
     assert.ok(html.includes('data-action="visit-' + i + '"'))
-    assert.ok(html.includes(s.name))
+    assert.ok(html.includes(localize(s.name)))
   })
 })
 test('walk into the river, dive, surface and swim ashore', () => {
@@ -155,7 +156,7 @@ test('the park scenery leaves both bridge approaches and map destinations unobst
       w.visit(i)
       const p = w.body
       for (let j = 0; j < 60; j++) w.update(1 / 120, new Set(), spec)
-      assert.ok(Math.hypot(p.x - X(s.u), p.z - Z(s.v)) < 0.01, s.name)
+      assert.ok(Math.hypot(p.x - X(s.u), p.z - Z(s.v)) < 0.01, localize(s.name))
     }
     for (const [start, end] of [
       [bridgePoint(-3, 0), bridgePoint(bridgeLength + 3, 0)],

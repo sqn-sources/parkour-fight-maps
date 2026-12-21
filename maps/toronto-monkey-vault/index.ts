@@ -17,6 +17,7 @@ import {
   type CourtPlan,
   type Equipment,
   type GraphicsPass,
+  t,
 } from '#sdk'
 import { dily, hala, trasa, vstupy, zony } from './prvky.ts'
 
@@ -30,7 +31,7 @@ export const plan: CourtPlan = {
   bounds: { x: hala.x - 0.05, z: hala.z - 0.05 },
 }
 
-const spots = ['Start', 'Západní část haly', 'Východní část haly']
+const spots = [t('Start'), t('West side'), t('East side')]
 const NAME = 'The Monkey Vault'
 const CITY = 'Toronto'
 const FLOOR = 0x3a3b3d
@@ -154,8 +155,10 @@ export default defineMap({
   id: 'toronto-monkey-vault',
   name: NAME,
   city: CITY,
-  description:
-    'Hala v Downsview Parku: šedé bloky a stěny, nízké rámy a zábradlí na umělém trávníku a tmavé podlaze',
+  description: {
+    en: 'Hall in Downsview Park: grey blocks and walls, low frames and rails on artificial turf and a dark floor',
+    cs: 'Hala v Downsview Parku: šedé bloky a stěny, nízké rámy a zábradlí na umělém trávníku a tmavé podlaze',
+  },
   author: 'Parkour & Fight',
   order: 41,
   spots,
@@ -176,5 +179,5 @@ export default defineMap({
   },
   preview: () => isoPreview({ pieces: dily, zoom: 5, grass: '#3b3a37', surface, trees: [] }),
   minimap: (view) => courtMinimap({ ...plan, name: NAME, city: CITY, surface, spots }, view),
-  status: () => 'The Monkey Vault, Downsview Park' + '   /   Volný trénink',
+  status: () => 'The Monkey Vault, Downsview Park' + '   /   ' + t('Free training'),
 })
