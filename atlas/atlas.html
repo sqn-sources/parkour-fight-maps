@@ -1,0 +1,179 @@
+<!doctype html>
+<html lang="cs">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Atlas parkourových hřišť a hal</title>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="">
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
+<style>
+  :root { --out: #2f8f4e; --in: #2f6fb8; --ink: #1d2126; --muted: #6a7078; --line: #dfe3e6; }
+  * { box-sizing: border-box; }
+  body { margin: 0; font: 14px/1.4 system-ui, sans-serif; color: var(--ink); display: grid; grid-template-columns: 380px 1fr; height: 100vh; }
+  aside { display: flex; flex-direction: column; border-right: 1px solid var(--line); min-height: 0; }
+  header { padding: 14px 16px 8px; }
+  h1 { font-size: 18px; margin: 0 0 8px; }
+  .filters { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; padding: 0 16px 10px; }
+  .filters input { grid-column: 1 / -1; }
+  input, select, button { font: inherit; padding: 6px 8px; border: 1px solid var(--line); border-radius: 6px; background: #fff; }
+  button { cursor: pointer; }
+  .tools { display: flex; gap: 6px; padding: 0 16px 10px; }
+  #count { color: var(--muted); padding: 0 16px 6px; }
+  ul { list-style: none; margin: 0; padding: 0; overflow: auto; flex: 1; }
+  li { display: flex; gap: 10px; padding: 9px 16px; border-top: 1px solid var(--line); cursor: pointer; }
+  li:hover { background: #f5f7f8; }
+  li.on { background: #e9f1fb; }
+  li small { display: block; color: var(--muted); }
+  .ico { flex: none; width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center; color: #fff; }
+  .ico.outdoor { background: var(--out); }
+  .ico.indoor { background: var(--in); }
+  .ico svg { width: 16px; height: 16px; fill: #fff; }
+  .nogeo { color: #a35b00; }
+  main { position: relative; min-height: 0; }
+  #map { position: absolute; inset: 0; }
+  #detail { position: absolute; z-index: 1000; top: 12px; right: 12px; width: 360px; max-height: calc(100% - 24px); overflow: auto; background: #fff; border-radius: 10px; box-shadow: 0 4px 18px rgba(0,0,0,.18); padding: 14px 16px; display: none; }
+  #detail.open { display: block; }
+  #detail h2 { font-size: 17px; margin: 0 22px 4px 0; }
+  #detail .close { position: absolute; top: 8px; right: 8px; border: 0; background: none; font-size: 18px; }
+  #detail table { border-collapse: collapse; width: 100%; margin: 8px 0; }
+  #detail td { border-top: 1px solid var(--line); padding: 4px 4px 4px 0; vertical-align: top; }
+  #detail td:first-child { color: var(--muted); width: 38%; }
+  #detail img { width: 100%; border: 1px solid var(--line); border-radius: 6px; }
+  .st { display: inline-block; padding: 1px 6px; border-radius: 4px; font-size: 12px; background: #eee; }
+  .st.hotovo { background: #d7f0dc; } .st.rozpracovano { background: #fff1c7; }
+  .st.ceka-na-overeni { background: #fbe6cf; } .st.ceka-na-podklady { background: #eceff1; }
+  .pin { width: 28px; height: 28px; border-radius: 50% 50% 50% 0; transform: rotate(-45deg); display: grid; place-items: center; border: 2px solid #fff; box-shadow: 0 1px 4px rgba(0,0,0,.4); }
+  .pin svg { transform: rotate(45deg); width: 15px; height: 15px; fill: #fff; }
+  .pin.outdoor { background: var(--out); } .pin.indoor { background: var(--in); }
+  .pin.on { outline: 3px solid #f2b705; }
+  @media (max-width: 760px) { body { grid-template-columns: 1fr; grid-template-rows: 45vh 55vh; } aside { order: 2; } #detail { width: auto; left: 12px; } }
+</style>
+</head>
+<body>
+<aside>
+  <header>
+    <h1>Atlas parkourových hřišť a hal</h1>
+    <div>Zelená: venkovní hřiště · modrá: krytá hala</div>
+  </header>
+  <div class="filters">
+    <input id="q" type="search" placeholder="Hledat název, město, zemi…" aria-label="Hledat">
+    <select id="type" aria-label="Typ"><option value="">Všechny typy</option><option value="outdoor">Venkovní</option><option value="indoor">Kryté</option></select>
+    <select id="area" aria-label="Kontinent nebo země"></select>
+  </div>
+  <div class="tools">
+    <button id="all">Celý přehled</button>
+    <button id="near" disabled>Okolí vybraného</button>
+  </div>
+  <div id="count"></div>
+  <ul id="list"></ul>
+</aside>
+<main>
+  <div id="map"></div>
+  <section id="detail" aria-live="polite"></section>
+</main>
+<script>
+const DATA = {"type":"FeatureCollection","features":[{"type":"Feature","geometry":{"type":"Point","coordinates":[2.42973,48.627151]},"properties":{"id":"evry-courcouronnes-vallee-add","name":"La Vallée de l'Art du Déplacement","city":"Évry-Courcouronnes","country":"Francie","continent":"Evropa","type":"outdoor","address":"Place Pierre Mendès France, 91000 Évry-Courcouronnes","description":"Parkourová trasa v centru Évry, kolébce Art du Déplacement.","access":"veřejné prostranství, podmínky vstupu neověřené","mapUrl":"https://www.openstreetmap.org/?mlat=48.627151&mlon=2.429730#map=18/48.627151/2.429730","locationAccuracy":"náměstí (OSM), poloha trasy neověřena","sources":[{"url":"https://www.openstreetmap.org/way/244010152","proves":"poloha náměstí Place Pierre Mendès France","checked":"2026-12-20"}],"status":{"atlas":"čeká na ověření","plan":"čeká na podklady","game":"čeká na podklady"},"game":null,"plan":null,"missing":["ověřená poloha trasy (na náměstí Place Pierre Mendès France je na leteckém snímku jen malá plocha s nízkými bloky)","fotky nebo video s rozmístěním prvků","letecký snímek nebo plánek s rozměry","výšky prvků"]}},{"type":"Feature","geometry":{"type":"Point","coordinates":[11.326696,55.353941]},"properties":{"id":"slagelse-gerlev","name":"Gerlev Idrætshøjskole – parkour","city":"Slagelse","country":"Dánsko","continent":"Evropa","type":"outdoor","address":"Skælskør Landevej 28, 4200 Slagelse","description":"Venkovní parkourové hřiště sportovní vysoké školy v Gerlevu.","access":"jen se svolením školy","mapUrl":"https://www.openstreetmap.org/?mlat=55.353941&mlon=11.326696#map=18/55.353941/11.326696","locationAccuracy":"adresní bod školy (OSM)","sources":[{"url":"https://www.openstreetmap.org/node/955905780","proves":"adresní bod Gerlev Idrætshøjskole","checked":"2026-12-20"}],"status":{"atlas":"hotovo","plan":"čeká na podklady","game":"čeká na podklady"},"game":null,"plan":null,"missing":["poloha parkourové části v areálu (OSM ji nezná)","fotky nebo video s rozmístěním prvků","letecký snímek nebo plánek s rozměry","výšky prvků"]}},{"type":"Feature","geometry":{"type":"Point","coordinates":[12.6475,55.64809]},"properties":{"id":"kodan-amager-strandpark","name":"Amager Strandpark – parkour","city":"Kodaň","country":"Dánsko","continent":"Evropa","type":"outdoor","address":"Havkajakvej, u záchranářské stanice 5, 2300 København S","description":"Parkourové prvky na pláži Amager Strandpark u záchranářské stanice 5.","access":"veřejná pláž a park, vstup zdarma","mapUrl":"https://www.openstreetmap.org/?mlat=55.64809&mlon=12.6475#map=19/55.64809/12.6475","locationAccuracy":"parkourová plocha u promenády (OSM, letecký snímek)","sources":[{"url":"https://www.bing.com/maps?cp=55.648090~12.647500&lvl=20&style=a","proves":"obrys plochy, půdorys stěn a bloku, stíny pro odhad výšek","checked":"2026-12-20"},{"url":"https://www.openstreetmap.org/node/4241799350","proves":"poloha parkourového místa u promenády","checked":"2026-12-20"},{"url":"https://www.kk.dk/amagerstrandpark","proves":"v parku jsou parkourové tréninkové dráhy a hrazdy","checked":"2026-12-20"},{"url":"https://calisthenics-parks.com/spots/4234-en-copenhagen-parkour-park-amager-strandpark","proves":"na místě jsou parkourové stěny a bloky (bez rozměrů)","checked":"2026-12-20"}],"status":{"atlas":"hotovo","plan":"hotovo","game":"hotovo"},"game":"../maps/kodan-amager-strandpark/","plan":"../maps/kodan-amager-strandpark/plan.svg","missing":["fotky z úrovně země (výšky a tloušťky stěn)","zda jsou čáry bez stínů jen spáry, nebo nízké prvky"]}},{"type":"Feature","geometry":{"type":"Point","coordinates":[10.89658,59.94437]},"properties":{"id":"oslo-furuset","name":"Furuset – Verdensparken","city":"Oslo","country":"Norsko","continent":"Evropa","type":"outdoor","address":"Verdensparken, Furuset, Oslo","description":"Parkourová část parku Verdensparken ve Furusetu.","access":"veřejný park, vstup zdarma","mapUrl":"https://www.openstreetmap.org/?mlat=59.94437&mlon=10.89658#map=19/59.94437/10.89658","locationAccuracy":"parkourová plocha (OSM, letecký snímek)","sources":[{"url":"https://www.oslo.kommune.no/natur-kultur-og-fritid/idrett/idrettsanlegg/furuset-parkourpark/","proves":"první parkourové hřiště v Norsku (2012), mnoho hrazd a překážek, volný vstup","checked":"2026-12-20"},{"url":"https://www.bing.com/maps?cp=59.944370~10.896580&lvl=21&style=a","proves":"obrys štěrkové plochy, poloha lešení a kůlů, stíny","checked":"2026-12-20"},{"url":"https://www.openstreetmap.org/node/7490649694","proves":"název a poloha parkourového parku","checked":"2026-12-20"},{"url":"https://www.openstreetmap.org/node/2501479523","proves":"poloha parkourové plochy","checked":"2026-12-20"}],"status":{"atlas":"hotovo","plan":"hotovo","game":"hotovo"},"game":"../maps/oslo-furuset/","plan":"../maps/oslo-furuset/plan.svg","missing":["fotky z úrovně země (výšky lešení a kůlů)","plán parku od města Oslo"]}},{"type":"Feature","geometry":{"type":"Point","coordinates":[13.354754,49.778832]},"properties":{"id":"plzen-krasovska","name":"Krašovská","city":"Plzeň","country":"Česko","continent":"Evropa","type":"outdoor","address":"Krašovská 1696/30, 323 00 Plzeň-Bolevec","description":"Největší venkovní parkourové hřiště v Česku: ocelové krychle, betonové rámy, šedé bloky a akátové a dubové trámy na tartanu (583 m²).","access":"zdarma, veřejnost denně 12–21 h","mapUrl":"https://www.openstreetmap.org/?mlat=49.778832&mlon=13.354754#map=18/49.778832/13.354754","locationAccuracy":"obrys hřiště (OSM, ověřeno na ortofotu)","sources":[{"url":"https://www.openstreetmap.org/way/1097023365","proves":"obrys tartanové plochy, 583 m²","checked":"2026-12-20"},{"url":"https://www.krasovska.cz/parkour-hriste/","proves":"snímek z dronu, fotky, otevírací doba","checked":"2026-12-20"},{"url":"https://plzen.eu/o-meste/aktuality/aktuality-z-mesta/plzen-navstivila-ceska-i-svetova-parkourova-spicka/","proves":"popis a velikost hřiště","checked":"2026-12-20"}],"status":{"atlas":"hotovo","plan":"hotovo","game":"hotovo"},"game":"../maps/plzen-krasovska/","plan":"../maps/plzen-krasovska/plan.svg","missing":["změřené výšky prvků od provozovatele"]}},{"type":"Feature","geometry":{"type":"Point","coordinates":[-122.670414,49.088285]},"properties":{"id":"langley-penzer-park","name":"Penzer Action Park","city":"Langley","country":"Kanada","continent":"Severní Amerika","type":"outdoor","address":"4748 198C Street, Langley, BC","description":"Parkourový park v Penzer Action Park (ne bike park).","access":"veřejný městský park, vstup zdarma","mapUrl":"https://www.openstreetmap.org/?mlat=49.088285&mlon=-122.670414#map=19/49.088285/-122.670414","locationAccuracy":"obrys parkourové plochy (OSM 1043526470)","sources":[{"url":"https://www.openstreetmap.org/way/1043526470","proves":"obrys pryžové plochy, 924 m²","checked":"2026-12-20"},{"url":"https://www.bing.com/maps?cp=49.088285~-122.670414&lvl=20&style=a","proves":"poloha a půdorys prvků, stíny pro odhad výšek","checked":"2026-12-20"},{"url":"https://colin-macdonald-8zhd.squarespace.com/parks","proves":"plocha 10 000 sq ft, dokončení 2017","checked":"2026-12-20"},{"url":"https://amp.cbc.ca/news/canada/british-columbia/parkour-park-langley-1.4180862","proves":"žlutý cedr, trampolína, šplhací stěny, hrazdy","checked":"2026-12-20"}],"status":{"atlas":"hotovo","plan":"hotovo","game":"hotovo"},"game":"../maps/langley-penzer-park/","plan":"../maps/langley-penzer-park/plan.svg","missing":["fotky s rozměry nebo výkres od projektanta (výšky prvků)","snímek vyšší kvality pro tenké trubkové rámy v severní části"]}},{"type":"Feature","geometry":{"type":"Point","coordinates":[-71.10032,42.37899]},"properties":{"id":"somerville-lincoln-park","name":"Lincoln Park – parkour","city":"Somerville","country":"USA","continent":"Severní Amerika","type":"outdoor","address":"290 Washington St, Somerville, MA","description":"Parkourové prvky v Lincoln Parku.","access":"veřejný městský park, vstup zdarma","mapUrl":"https://www.openstreetmap.org/?mlat=42.37899&mlon=-71.10032#map=19/42.37899/-71.10032","locationAccuracy":"parkourová plocha odměřená z leteckého snímku","sources":[{"url":"https://www.bing.com/maps?cp=42.378990~-71.100320&lvl=21&style=a","proves":"obrys plochy, poloha a půdorys prvků, stíny pro odhad výšek","checked":"2026-12-20"},{"url":"https://www.openstreetmap.org/way/784089746","proves":"poloha skateparku, k němuž plocha přiléhá","checked":"2026-12-20"},{"url":"https://www.somervillema.gov/news/lincoln-park-renovations-be-discussed-community-meetings","proves":"parkour a skatepark jako součást rekonstrukce parku","checked":"2026-12-20"}],"status":{"atlas":"hotovo","plan":"hotovo","game":"hotovo"},"game":"../maps/somerville-lincoln-park/","plan":"../maps/somerville-lincoln-park/plan.svg","missing":["fotky z úrovně země (výšky zdi a hrazd)","plán rekonstrukce parku s rozměry"]}},{"type":"Feature","geometry":{"type":"Point","coordinates":[-58.502691,-34.659801]},"properties":{"id":"buenos-aires-parque-alberdi","name":"Parque Alberdi – parkour","city":"Buenos Aires","country":"Argentina","continent":"Jižní Amerika","type":"outdoor","address":"Av. Directorio a Av. Lisandro de la Torre, Buenos Aires","description":"Parkourová plocha v parku Alberdi v Mataderos.","access":"veřejné prostranství, podmínky vstupu neověřené","mapUrl":"https://www.openstreetmap.org/?mlat=-34.659801&mlon=-58.502691#map=18/-34.659801/-58.502691","locationAccuracy":"zastávka na rohu parku (OSM), parkourová část neurčena","sources":[{"url":"https://www.openstreetmap.org/node/9555420406","proves":"zastávka Parque Alberdi na Av. Directorio","checked":"2026-12-20"}],"status":{"atlas":"čeká na ověření","plan":"čeká na podklady","game":"čeká na podklady"},"game":null,"plan":null,"missing":["poloha parkourové části v areálu (OSM ji nezná)","fotky nebo video s rozmístěním prvků","letecký snímek nebo plánek s rozměry","výšky prvků"]}},{"type":"Feature","geometry":{"type":"Point","coordinates":[103.726872,1.343735]},"properties":{"id":"singapur-lakeside-garden","name":"Lakeside Garden – parkour","city":"Singapur","country":"Singapur","continent":"Asie","type":"outdoor","address":"Lakeside Garden, Jurong Lake Gardens, Singapur","description":"Parkourová část asi 300 m² s boulderem vysokým 3 m v Lakeside Garden.","access":"veřejné prostranství, podmínky vstupu neověřené","mapUrl":"https://www.openstreetmap.org/?mlat=1.343735&mlon=103.726872#map=18/1.343735/103.726872","locationAccuracy":"střed zahrady (OSM), parkourová část neurčena","sources":[{"url":"https://www.openstreetmap.org/way/464140280","proves":"obrys Lakeside Garden","checked":"2026-12-20"}],"status":{"atlas":"čeká na ověření","plan":"čeká na podklady","game":"čeká na podklady"},"game":null,"plan":null,"missing":["poloha parkourové části v areálu (OSM ji nezná)","fotky nebo video s rozmístěním prvků","letecký snímek nebo plánek s rozměry","výšky prvků"]}},{"type":"Feature","geometry":{"type":"Point","coordinates":[146.32954,-36.3521]},"properties":{"id":"wangaratta-apex-park","name":"Apex Park","city":"Wangaratta","country":"Austrálie","continent":"Austrálie a Oceánie","type":"outdoor","address":"Clements St, Wangaratta VIC 3677","description":"Parkourový park se třemi barevnými zónami podle obtížnosti.","access":"veřejné prostranství, podmínky vstupu neověřené","mapUrl":"https://www.openstreetmap.org/?mlat=-36.352100&mlon=146.329540#map=18/-36.352100/146.329540","locationAccuracy":"střed parku (OSM), parkourová část neurčena","sources":[{"url":"https://www.openstreetmap.org/way/239376433","proves":"obrys Apex Parku","checked":"2026-12-20"}],"status":{"atlas":"čeká na ověření","plan":"čeká na podklady","game":"čeká na podklady"},"game":null,"plan":null,"missing":["čitelný letecký snímek (dostupné snímky jsou rozmazané nebo zakryté kouřem)","fotky nebo video s rozmístěním prvků","letecký snímek nebo plánek s rozměry","výšky prvků"]}},{"type":"Feature","geometry":{"type":"Point","coordinates":[14.490364,50.088336]},"properties":{"id":"praha-in-motion-jarov","name":"In Motion Academy – Jarov","city":"Praha","country":"Česko","continent":"Evropa","type":"indoor","address":"Na Jarově 2424/2, 130 00 Praha 3","description":"Krytá parkourová hala 504 m²: překližkové stěny a plošiny po obvodu, měnitelný prostředek, molitanová jáma a gymnastický pás.","access":"lekce a volné tréninky podle rozvrhu, pronájem mimo program","mapUrl":"https://www.openstreetmap.org/?mlat=50.088336&mlon=14.490364#map=18/50.088336/14.490364","locationAccuracy":"adresní bod (OSM)","sources":[{"url":"https://www.openstreetmap.org/node/296518584","proves":"adresní bod 2424/2","checked":"2026-12-20"},{"url":"https://imacademy.cz/praha/pronajem-parkourove-haly","proves":"plocha 504 m², fotky haly, posuvné překážky","checked":"2026-12-20"}],"status":{"atlas":"hotovo","plan":"čeká na ověření","game":"čeká na ověření"},"game":"../maps/praha-in-motion-jarov/","plan":"../maps/praha-in-motion-jarov/plan.svg","missing":["půdorys nebo rozměry haly","fotka celé haly shora","výška vazníků"]}},{"type":"Feature","geometry":{"type":"Point","coordinates":[-0.00475,51.510212]},"properties":{"id":"londyn-pkgen-republic","name":"Parkour Generations – Republic","city":"Londýn","country":"Spojené království","continent":"Evropa","type":"indoor","address":"G03 Import Building, 2 Clove Crescent, London E14 2BE","description":"Krytá parkourová hala Parkour Generations v komplexu Republic.","access":"placené vstupy podle rozvrhu provozovatele, neověřené","mapUrl":"https://www.openstreetmap.org/?mlat=51.510212&mlon=-0.004750#map=18/51.510212/-0.004750","locationAccuracy":"budova (OSM)","sources":[{"url":"https://parkourgenerationslondon.com/london-parkour-gym/","proves":"adresa, popis zón haly, fotky","checked":"2026-12-20"},{"url":"https://parkourgenerationslondon.com/wp-content/uploads/2023/04/Wide_1.jpg","proves":"překližkové stěny, červené lešení, šikmé desky, vysoký sloup, lešenářská krychle, okna","checked":"2026-12-20"},{"url":"https://parkourgenerationslondon.com/wp-content/uploads/2023/04/Wide_2.jpg","proves":"černá pryžová podlaha, sloupy, kalistenická konstrukce","checked":"2026-12-20"}],"status":{"atlas":"hotovo","plan":"schéma podle fotek","game":"hotovo"},"game":"../maps/londyn-pkgen-republic/","plan":"../maps/londyn-pkgen-republic/plan.svg","missing":["půdorys nebo rozměry haly","výšky prvků a stropu","aktuální rozestavění modulárních prvků"]}},{"type":"Feature","geometry":{"type":"Point","coordinates":[-3.14028,51.492932]},"properties":{"id":"cardiff-fluidity","name":"Fluidity Freerun Academy","city":"Cardiff","country":"Spojené království","continent":"Evropa","type":"indoor","address":"Unit G, St Catherines Park, Pengam Road, Cardiff","description":"Krytá parkourová a freerunová hala.","access":"placené vstupy podle rozvrhu provozovatele, neověřené","mapUrl":"https://www.openstreetmap.org/?mlat=51.492932&mlon=-3.140280#map=18/51.492932/-3.140280","locationAccuracy":"ulice (OSM), jednotka nenalezena","sources":[{"url":"https://www.openstreetmap.org/way/43352449","proves":"poloha ulice Pengam Road","checked":"2026-12-20"}],"status":{"atlas":"čeká na ověření","plan":"čeká na podklady","game":"čeká na podklady"},"game":null,"plan":null,"missing":["fotky haly (web provozovatele nefunguje)","půdorys nebo rozměry haly","výšky prvků a stropu"]}},{"type":"Feature","geometry":{"type":"Point","coordinates":[-123.101309,49.261597]},"properties":{"id":"vancouver-origins","name":"Origins Parkour","city":"Vancouver","country":"Kanada","continent":"Severní Amerika","type":"indoor","address":"2655 Main St, 3. patro, Vancouver, BC","description":"Krytá parkourová hala ve 3. patře.","access":"placené vstupy podle rozvrhu provozovatele, neověřené","mapUrl":"https://www.openstreetmap.org/?mlat=49.261597&mlon=-123.101309#map=18/49.261597/-123.101309","locationAccuracy":"objekt v OSM","sources":[{"url":"https://www.openstreetmap.org/node/9703660264","proves":"bod Origins Parkour (v OSM s číslem 2665)","checked":"2026-12-20"}],"status":{"atlas":"hotovo","plan":"čeká na podklady","game":"čeká na podklady"},"game":null,"plan":null,"missing":["fotky haly (web provozovatele žádné nemá)","půdorys nebo rozměry haly","výšky prvků a stropu"]}},{"type":"Feature","geometry":{"type":"Point","coordinates":[-79.473107,43.746085]},"properties":{"id":"toronto-monkey-vault","name":"The Monkey Vault","city":"Toronto","country":"Kanada","continent":"Severní Amerika","type":"indoor","address":"75 Carl Hall Rd, Unit 15, Toronto, ON","description":"Krytá parkourová hala v areálu Downsview.","access":"placené vstupy podle rozvrhu provozovatele, neověřené","mapUrl":"https://www.openstreetmap.org/?mlat=43.746085&mlon=-79.473107#map=18/43.746085/-79.473107","locationAccuracy":"objekt v OSM","sources":[{"url":"https://www.themonkeyvault.com/about/","proves":"velikost haly přes 10 000 sq ft, pěnová jáma, pružná podlaha, stěny, hrazdy a zábradlí","checked":"2026-12-20"},{"url":"https://www.themonkeyvault.com/assets/gym-04.jpg","proves":"šedé a tmavé bloky, nízké stěny, umělý trávník, zábradlí, strop s vazníky, okna","checked":"2026-12-20"}],"status":{"atlas":"hotovo","plan":"schéma podle fotek","game":"hotovo"},"game":"../maps/toronto-monkey-vault/","plan":"../maps/toronto-monkey-vault/plan.svg","missing":["půdorys haly","polohy a výšky prvků","výška stropu"]}},{"type":"Feature","geometry":{"type":"Point","coordinates":[-118.564998,34.237215]},"properties":{"id":"los-angeles-tempest-valley","name":"Tempest Freerunning Academy Valley","city":"Los Angeles","country":"USA","continent":"Severní Amerika","type":"indoor","address":"19821 Nordhoff Pl, Suite 115, Chatsworth, CA","description":"Krytá freerunová hala Tempest v Chatsworthu.","access":"placené vstupy podle rozvrhu provozovatele, neověřené","mapUrl":"https://www.openstreetmap.org/?mlat=34.237215&mlon=-118.564998#map=18/34.237215/-118.564998","locationAccuracy":"budova (OSM)","sources":[{"url":"https://www.openstreetmap.org/way/1289006709","proves":"budova Tempest Freerunning Academy Valley","checked":"2026-12-20"}],"status":{"atlas":"hotovo","plan":"čeká na podklady","game":"čeká na podklady"},"game":null,"plan":null,"missing":["půdorys a rozměry haly (fotky na tempestacademy.com/valley jsou jen detailní záběry)","výšky prvků a stropu"]}},{"type":"Feature","geometry":{"type":"Point","coordinates":[55.251553,25.172218]},"properties":{"id":"dubaj-parkour-dxb-al-quoz","name":"Parkour DXB – Al Quoz","city":"Dubaj","country":"Spojené arabské emiráty","continent":"Asie","type":"indoor","address":"15A Street, Al Quoz, Dubaj","description":"Krytá parkourová hala Parkour DXB.","access":"placené vstupy podle rozvrhu provozovatele, neověřené","mapUrl":"https://www.openstreetmap.org/?mlat=25.172218&mlon=55.251553#map=18/25.172218/55.251553","locationAccuracy":"ulice (OSM), budova nenalezena","sources":[{"url":"https://www.openstreetmap.org/way/90524168","proves":"poloha ulice 15A v Al Quoz","checked":"2026-12-20"}],"status":{"atlas":"čeká na ověření","plan":"čeká na podklady","game":"čeká na podklady"},"game":null,"plan":null,"missing":["fotky haly (web provozovatele nefunguje)","půdorys nebo rozměry haly","výšky prvků a stropu"]}},{"type":"Feature","geometry":null,"properties":{"id":"tokio-mission","name":"Mission","city":"Tokio","country":"Japonsko","continent":"Asie","type":"indoor","address":"2-27-15 Matsue, Edogawa-ku, Tokio","description":"Krytá parkourová hala v Edogawě.","access":"placené vstupy podle rozvrhu provozovatele, neověřené","mapUrl":null,"locationAccuracy":"neověřeno","sources":[],"status":{"atlas":"čeká na podklady","plan":"čeká na podklady","game":"čeká na podklady"},"game":null,"plan":null,"missing":["ověřená poloha budovy","fotky celé haly","půdorys nebo rozměry haly","výšky prvků a stropu"]}},{"type":"Feature","geometry":null,"properties":{"id":"kapske-mesto-vertex-retreat","name":"Vertex – Retreat","city":"Kapské Město","country":"Jižní Afrika","continent":"Afrika","type":"indoor","address":"67 Main Road, Retreat, Kapské Město","description":"Krytá parkourová hala v Retreatu.","access":"placené vstupy podle rozvrhu provozovatele, neověřené","mapUrl":null,"locationAccuracy":"neověřeno","sources":[],"status":{"atlas":"čeká na podklady","plan":"čeká na podklady","game":"čeká na podklady"},"game":null,"plan":null,"missing":["ověřená poloha budovy","fotky celé haly","půdorys nebo rozměry haly","výšky prvků a stropu"]}},{"type":"Feature","geometry":{"type":"Point","coordinates":[151.200881,-33.950491]},"properties":{"id":"sydney-aapes-botany","name":"AAPES – Botany","city":"Sydney","country":"Austrálie","continent":"Austrálie a Oceánie","type":"indoor","address":"18 Tenterden Road, Botany NSW 2019","description":"Krytá parkourová hala AAPES.","access":"placené vstupy podle rozvrhu provozovatele, neověřené","mapUrl":"https://www.openstreetmap.org/?mlat=-33.950491&mlon=151.200881#map=18/-33.950491/151.200881","locationAccuracy":"adresní bod (OSM)","sources":[{"url":"https://www.openstreetmap.org/node/7932817143","proves":"adresní bod 18 Tenterden Road","checked":"2026-12-20"}],"status":{"atlas":"hotovo","plan":"čeká na podklady","game":"čeká na podklady"},"game":null,"plan":null,"missing":["fotky haly (web provozovatele nešel načíst)","půdorys nebo rozměry haly","výšky prvků a stropu"]}}]};
+const ICON = {
+  outdoor: '<svg viewBox="0 0 16 16"><path d="M8 1 3 8h3l-3 4h4v3h2v-3h4l-3-4h3z"/></svg>',
+  indoor: '<svg viewBox="0 0 16 16"><path d="M8 1 1 7h2v8h4v-4h2v4h4V7h2z"/></svg>',
+};
+const TYPE = { outdoor: 'venkovní hřiště', indoor: 'krytá hala' };
+const fold = (s) => (s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
+const slug = (s) => fold(s).replace(/[^a-z]+/g, '-');
+const places = DATA.features.map((f) => ({ ...f.properties, geo: f.geometry && [f.geometry.coordinates[1], f.geometry.coordinates[0]] }));
+
+const map = L.map('map', { worldCopyJump: true }).setView([30, 10], 2);
+L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19, attribution: '&copy; přispěvatelé OpenStreetMap' }).addTo(map);
+
+const markers = new Map();
+for (const p of places) {
+  if (!p.geo) continue;
+  const icon = L.divIcon({ className: '', html: '<div class="pin ' + p.type + '">' + ICON[p.type] + '</div>', iconSize: [28, 28], iconAnchor: [14, 28] });
+  const m = L.marker(p.geo, { icon, title: p.name, keyboard: true }).addTo(map);
+  m.on('click', () => select(p.id, false));
+  markers.set(p.id, m);
+}
+
+const areas = [...new Set(places.map((p) => p.continent))].sort();
+const area = document.getElementById('area');
+area.innerHTML = '<option value="">Všechny kontinenty a země</option>' + areas.map((c) => {
+  const countries = [...new Set(places.filter((p) => p.continent === c).map((p) => p.country))].sort();
+  return '<option value="c:' + esc(c) + '">' + esc(c) + '</option>' + countries.map((k) => '<option value="k:' + esc(k) + '">&nbsp;&nbsp;' + esc(k) + '</option>').join('');
+}).join('');
+
+let current = null;
+function visible() {
+  const q = fold(document.getElementById('q').value).trim();
+  const t = document.getElementById('type').value;
+  const a = area.value;
+  return places.filter((p) =>
+    (!t || p.type === t) &&
+    (!a || (a.startsWith('c:') ? p.continent === a.slice(2) : p.country === a.slice(2))) &&
+    (!q || fold([p.name, p.city, p.country, p.continent, p.address].join(' ')).includes(q)));
+}
+
+function render() {
+  const list = visible();
+  const ids = new Set(list.map((p) => p.id));
+  for (const [id, m] of markers) ids.has(id) ? m.addTo(map) : m.remove();
+  document.getElementById('count').textContent = list.length + ' z ' + places.length + ' míst';
+  document.getElementById('list').innerHTML = list.map((p) =>
+    '<li data-id="' + p.id + '" class="' + (p.id === current ? 'on' : '') + '" tabindex="0"><span class="ico ' + p.type + '">' + ICON[p.type] + '</span><span><b>' + esc(p.name) + '</b><small>' + esc(p.city) + ', ' + esc(p.country) + ' · ' + TYPE[p.type] + (p.geo ? '' : ' · <span class="nogeo">bez ověřené polohy</span>') + '</small></span></li>').join('');
+}
+
+function fit(list) {
+  const pts = list.filter((p) => p.geo).map((p) => p.geo);
+  if (pts.length === 1) map.setView(pts[0], 15);
+  else if (pts.length) map.fitBounds(pts, { padding: [40, 40], maxZoom: 15 });
+}
+
+const status = (s) => '<span class="st ' + slug(s) + '">' + esc(s) + '</span>';
+function select(id, fly = true) {
+  current = id;
+  const p = places.find((x) => x.id === id);
+  for (const [k, m] of markers) m.getElement()?.firstChild?.classList.toggle('on', k === id);
+  document.getElementById('near').disabled = !p.geo;
+  if (p.geo && fly) map.setView(p.geo, 16);
+  const nav = p.geo
+    ? '<a href="https://www.openstreetmap.org/directions?to=' + p.geo.join('%2C') + '" target="_blank" rel="noopener">Navigovat (OpenStreetMap)</a> · <a href="https://www.google.com/maps/dir/?api=1&destination=' + p.geo.join(',') + '" target="_blank" rel="noopener">Google Mapy</a>'
+    : 'Poloha není ověřená, navigace není k dispozici.';
+  const d = document.getElementById('detail');
+  d.innerHTML = '<button class="close" aria-label="Zavřít">×</button>' +
+    '<h2>' + esc(p.name) + '</h2><div>' + esc(p.city) + ', ' + esc(p.country) + ' · ' + TYPE[p.type] + '</div>' +
+    '<p>' + esc(p.description) + '</p>' +
+    '<table>' +
+    '<tr><td>Adresa</td><td>' + esc(p.address) + '</td></tr>' +
+    '<tr><td>Přístup</td><td>' + esc(p.access) + '</td></tr>' +
+    '<tr><td>Přesnost polohy</td><td>' + esc(p.locationAccuracy) + '</td></tr>' +
+    '<tr><td>Atlas</td><td>' + status(p.status.atlas) + '</td></tr>' +
+    '<tr><td>Plánek</td><td>' + status(p.status.plan) + '</td></tr>' +
+    '<tr><td>Mapa ve hře</td><td>' + status(p.status.game) + (p.game ? ' · <a href="' + p.game + '" target="_blank" rel="noopener">složka mapy</a>' : '') + '</td></tr>' +
+    '</table>' +
+    (p.plan ? '<p><b>Plánek</b><br><a href="' + p.plan + '" target="_blank" rel="noopener"><img src="' + p.plan + '" alt="Plánek: ' + esc(p.name) + '"></a></p>' : '') +
+    (p.missing.length ? '<p><b>Co chybí</b></p><ul style="padding-left:18px">' + p.missing.map((m) => '<li style="display:list-item;border:0;padding:0;cursor:auto">' + esc(m) + '</li>').join('') + '</ul>' : '') +
+    '<p><b>Zdroje</b></p>' + (p.sources.length ? '<ul style="padding-left:18px">' + p.sources.map((s) => '<li style="display:list-item;border:0;padding:0;cursor:auto"><a href="' + esc(s.url) + '" target="_blank" rel="noopener">' + esc(new URL(s.url).hostname) + '</a> – ' + esc(s.proves) + ' (ověřeno ' + esc(s.checked) + ')</li>').join('') + '</ul>' : '<p>Zatím žádný ověřený zdroj.</p>') +
+    '<p>' + nav + (p.mapUrl ? ' · <a href="' + p.mapUrl + '" target="_blank" rel="noopener">Otevřít v mapě</a>' : '') + '</p>';
+  d.classList.add('open');
+  d.querySelector('.close').onclick = () => { d.classList.remove('open'); current = null; render(); select_none(); };
+  render();
+  document.querySelector('li[data-id="' + id + '"]')?.scrollIntoView({ block: 'nearest' });
+}
+function select_none() { for (const m of markers.values()) m.getElement()?.firstChild?.classList.remove('on'); document.getElementById('near').disabled = true; }
+
+document.getElementById('list').addEventListener('click', (e) => { const li = e.target.closest('li[data-id]'); if (li) select(li.dataset.id); });
+document.getElementById('list').addEventListener('keydown', (e) => { const li = e.target.closest('li[data-id]'); if (li && e.key === 'Enter') select(li.dataset.id); });
+for (const id of ['q', 'type']) document.getElementById(id).addEventListener('input', () => { render(); fit(visible()); });
+area.addEventListener('change', () => { render(); fit(visible()); });
+document.getElementById('all').onclick = () => fit(visible());
+document.getElementById('near').onclick = () => {
+  const p = places.find((x) => x.id === current);
+  if (!p?.geo) return;
+  const near = places.filter((x) => x.geo && map.distance(p.geo, x.geo) < 1500000);
+  fit(near.length > 1 ? near : [p]);
+};
+render();
+fit(places);
+</script>
+</body>
+</html>
