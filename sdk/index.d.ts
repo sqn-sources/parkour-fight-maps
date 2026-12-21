@@ -1,14 +1,23 @@
 import * as T from 'three';
 
+type Sight = {
+    shape: number;
+    ink: number;
+    size: number;
+};
+type SightMap = Partial<Record<number, Sight>>;
+
 type Kit = {
     gun: number;
     carbon: boolean;
     material?: number;
     scope: number;
+    sights?: SightMap;
+    laser?: boolean;
     mod?: number;
     skin?: number;
 };
-declare function stats(kit: Kit): {
+declare function stats(kit: Kit, outfit?: number): {
     triple: boolean;
     pellets: number;
     cone: number;
@@ -80,6 +89,7 @@ type Box = {
     d: number;
     top: number;
     bottom: number;
+    stair?: boolean;
 };
 
 /** One obstacle of a playground. Coordinates are in metres, y is up. */
@@ -186,6 +196,7 @@ declare class Movement {
     peak: number;
     boosted: boolean;
     tuck: boolean;
+    manualStow: boolean;
     holster: number;
     step: number;
     roll: number;
