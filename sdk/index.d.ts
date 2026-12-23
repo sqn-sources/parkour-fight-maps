@@ -18,7 +18,10 @@ type Kit = {
     skin?: number;
 };
 declare function stats(kit: Kit, outfit?: number): {
+    jumps: number;
     triple: boolean;
+    health: number;
+    damage: number;
     pellets: number;
     cone: number;
     burst: number;
@@ -34,12 +37,14 @@ declare function stats(kit: Kit, outfit?: number): {
     reload: number;
     name: string;
     type: string;
-    damage: number;
     rpm: number;
     auto: boolean;
     length: number;
 } | {
+    jumps: number;
     triple: boolean;
+    health: number;
+    damage: number;
     pellets: number;
     cone: number;
     burst: number;
@@ -55,12 +60,14 @@ declare function stats(kit: Kit, outfit?: number): {
     reload: number;
     name: string;
     type: string;
-    damage: number;
     rpm: number;
     auto: boolean;
     length: number;
 } | {
+    jumps: number;
     triple: boolean;
+    health: number;
+    damage: number;
     pellets: number;
     cone: number;
     burst: number;
@@ -76,7 +83,6 @@ declare function stats(kit: Kit, outfit?: number): {
     reload: number;
     name: string;
     type: string;
-    damage: number;
     rpm: number;
     auto: boolean;
     length: number;
@@ -200,6 +206,7 @@ declare class Movement {
     holster: number;
     step: number;
     roll: number;
+    airJumps: number;
     doubleJumped: boolean;
     tripleJumped: boolean;
     private wallGrace;
@@ -385,8 +392,8 @@ declare function towerCourse(steps: Step[], runs?: SideRun[], starter?: Equipmen
     route: Equipment[];
     pads: Launch[];
 };
-/** SVG of the numbered route and the launch pads for an overhead map. */
-declare function routeMarks(route: Equipment[], pads: Launch[]): string;
+/** Launch pads only. Route data remains available to map authors and tests. */
+declare function routeMarks(_route: Equipment[], pads: Launch[]): string;
 
 /** Plan of a fenced playground centred on the origin. */
 type CourtPlan = {
@@ -473,7 +480,7 @@ type CourtMinimapSpec = {
     surface: string;
     spots: Text[];
 };
-/** Overhead map of a court with the route, launch pads, bots and travel buttons. */
+/** Overhead map of a court with launch pads, bots and travel buttons. */
 declare function courtMinimap(spec: CourtMinimapSpec, { x, z, yaw, enemies }: MinimapView): string;
 
 /** Everything a `scenery` hook needs to add landmarks around the court. */
@@ -566,7 +573,7 @@ declare function grove(scene: T.Scene, b: Batch, solids: Box[], rand: () => numb
 
 declare function markings(scene: T.Scene, time: {
     value: number;
-}, route: Equipment[], pads: Launch[], base?: number): void;
+}, _route: Equipment[], pads: Launch[], _base?: number): void;
 
 declare function outdoors(extent: number): {
     scene: T.Scene;
