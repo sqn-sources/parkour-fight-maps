@@ -1,2 +1,4 @@
-# Generated SVG plans are compared byte for byte with the generator output.
+# Match generated SVG plans and Prettier output on every platform.
 maps/*/plan.svg text eol=lf
+*.ts text eol=lf
+*.mjs text eol=lf
