@@ -18,7 +18,7 @@ Začni ze vzoru `templates/vlastni-svet` (`pnpm new <id> --template vlastni-svet
 2. `build(fx)` vrací `{ scene, solids, render }`:
    - Scénu začni `outdoors(dosah)`. Dosah je poloměr stínů, takže drž hratelnou plochu uvnitř.
    - Statické tvary dávej do jednoho `Batch` a na konci zavolej `batch.build(scene)`. Tisíce samostatných `Mesh` hru zpomalí.
-   - Prvky hřiště vykresli `equipment(...)`, čísla trasy a odrazové desky `markings(...)`, stromy `grove(...)`.
+   - Prvky hřiště vykresli `equipment(...)`, odrazové desky `markings(...)`, stromy `grove(...)`.
    - `solids` obsahuje kolize všeho, na co hráč dosáhne: `{ x, z, w, d, bottom, top }`, osově zarovnané kvádry.
    - `render(renderer, camera, t, quality)` nastaví `time.value = t`, zapne stíny při `quality > 0` a zavolá `fx.render(scene, camera, t, skupinaProKontaktníStíny)`. Opiš to ze vzoru.
 3. `walker(solids)`: pohyb hráče. Na rovině stačí `new CourtWalk(plan, solids)` s `CourtPlan`. Pro terén, vodu nebo mosty napiš třídu podle `maps/hradec-labska-kotlina/walk.ts`: obal `Movement` a v `update()` řeš výšku země, hranice mapy a plavání.

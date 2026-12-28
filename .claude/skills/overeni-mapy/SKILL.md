@@ -48,7 +48,7 @@ Chyby typů oprav podle `sdk/index.d.ts`. Formát oprav příkazem `npx prettier
 
 - náhled v menu odpovídá hřišti,
 - prvky stojí na zemi a nepřekrývají se,
-- čísla trasy jdou popořadě a šipky ukazují na další věž,
+- odrazové desky v terénu odpovídají plánku, ve volném tréninku se čísla trasy nezobrazují,
 - klávesou **M** plánek ukazuje hráče na správném místě a tlačítka přesunou na všechna místa,
 - okolí nepůsobí prázdně a nic neprochází plotem.
 

@@ -36,7 +36,7 @@ Co upravit ve vzoru `hriste`:
 1. `name`, `city`, `description` a `author` jsou vidět v menu.
 2. `training` obsahuje skutečné prvky hřiště. Změř je na místě nebo z ortofoto mapy. Rozměry jsou v metrech, x roste na východ, z na jih.
 3. `size` je poloviční šířka a hloubka skutečného povrchu. Hra hřiště zvětší pětkrát, aby se kolem něj vešly věže.
-4. `route` je číslovaná trasa po věžích. Mezi středy věží nech nejvýš 8 m a výšku zvedej nejvýš o 2,3 m na skok.
+4. `route` určuje pořadí skoků po věžích pro testy. Ve volném tréninku hráč čísla nevidí. Mezi středy věží nech nejvýš 8 m a výšku zvedej nejvýš o 2,3 m na skok.
 5. `colors`, `towers`, `trees` a `scenery` určují vzhled okolí.
 
 Celý popis je v [docs/map-api.md](docs/map-api.md).
