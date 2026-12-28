@@ -27,7 +27,7 @@ Angličtina (`en`) je povinná, ostatní jazyky volitelné. Chybějící překla
 
 ## `defineCourt(spec)` – hřiště z dat
 
-Postaví celou mapu oploceného hřiště: povrch, skutečné prvky zvětšené pětkrát, číslovanou trasu po věžích, boční trasy s odrazovými deskami, park se stromy, plot, lavičky, náhled v menu, plánek a zóny pro boty. Vzor je v [`templates/hriste`](../templates/hriste/index.ts).
+Postaví celou mapu oploceného hřiště: povrch, skutečné prvky zvětšené pětkrát, trasu po věžích, boční trasy s odrazovými deskami, park se stromy, plot, lavičky, náhled v menu, plánek a zóny pro boty. Vzor je v [`templates/hriste`](../templates/hriste/index.ts).
 
 | Pole | Význam |
 | --- | --- |
@@ -38,7 +38,7 @@ Postaví celou mapu oploceného hřiště: povrch, skutečné prvky zvětšené 
 | `scale?` | Zvětšení hřiště kolem tréninkové plochy, výchozí 5. |
 | `training` | Skutečné prvky vůči středu tréninkové plochy, viz `piece()` a `rail()`. |
 | `trainingAt` | `[x, z]`, kde na zvětšeném hřišti leží tréninková plocha. |
-| `route` | Číslovaná trasa, pole `[x, z, výška, šířka?, hloubka?]`. První krok je nízký blok u startu. |
+| `route` | Trasa v pořadí skoků, pole `[x, z, výška, šířka?, hloubka?]`. První krok je nízký blok u startu. |
 | `sideRuns?` | Boční trasy `[x, z, směrZ, směrX, počet]`. Věže stoupají k 18 m a zase klesají, u čtvrté věže je odrazová deska. |
 | `starter?` | Druh prvního bloku trasy, výchozí `'slope'`. |
 | `towers` | Vzhled věží: `{ facades: [barva, barva], pitch: rozestup spár v m, joints?: barva spár }`. |
@@ -48,7 +48,7 @@ Postaví celou mapu oploceného hřiště: povrch, skutečné prvky zvětšené 
 | `scenery?(ctx)` | Budovy a dominanty za plotem, viz níže. |
 | `zones?` | Vlastní zóny pro osm botů. |
 
-Výsledek má navíc vlastnost `court` s rozmístěním všech prvků (`CourtPlan`). Testy podle ní ověří průchodnost trasy.
+Výsledek má navíc vlastnost `court` s rozmístěním všech prvků (`CourtPlan`). Testy podle ní ověří průchodnost trasy. V SDK 0.6.2 je trénink volný. Pořadí skoků v `route` dál určuje pořadí v testech, ve hře a na plánku se čísla ani spojnice trasy nezobrazují.
 
 ### Prvky
 
@@ -95,11 +95,11 @@ Pro mapy, které se do hřiště nevejdou: řeky, mosty, střechy, terén. Vzory
 | `texture(velikost, kresli)` | Textura nakreslená na canvas. |
 | `randomSequence(seed)` | Deterministická náhodná čísla 0–1. |
 | `equipment(scene, batch, prvky, styl?, základna?)` | 3D modely prvků, věží a hrazd. |
-| `markings(scene, time, trasa, desky, základna?)` | Čísla na věžích, šipky a animované odrazové desky. |
+| `markings(scene, time, trasa, desky, základna?)` | Animované odrazové desky. Parametry `trasa` a `základna` zůstávají kvůli kompatibilitě. |
 | `grove(scene, batch, solids, rand, terén?)` | Stromy a břízy s listím. `tree(x, z, výška, úzký, y?, bříza?)`, pak `finish()`. |
-| `towerCourse(kroky, bočníTrasy?, první?)` | Věže číslované trasy a bočních tras s deskami. |
+| `towerCourse(kroky, bočníTrasy?, první?)` | Věže hlavní trasy a bočních tras s deskami. |
 | `courtPlan(spec)`, `courseBlocks(plan)`, `CourtWalk` | Rozmístění hřiště, jeho kolize a pohyb hráče na rovném terénu. |
-| `isoPreview(spec)`, `surfaceSvg(...)`, `courtMinimap(...)`, `routeMarks(...)` | Náhled do menu a plánek. |
+| `isoPreview(spec)`, `surfaceSvg(...)`, `courtMinimap(...)`, `routeMarks(...)` | Náhled do menu a plánek. Funkce `routeMarks(trasa, desky)` vykreslí jen odrazové desky. |
 | `exerciseBars(prvky, základna?)`, `Movement`, `eye` | Pro vlastní pohyb hráče (viz `walk.ts` Labské kotliny). |
 | `waterShader` | GLSL s funkcemi `noise()` a `submerged()` pro vodu a pohled pod hladinu. |
 
@@ -109,7 +109,7 @@ Pro mapy, které se do hřiště nevejdou: řeky, mosty, střechy, terén. Vzory
 
 | Funkce | K čemu |
 | --- | --- |
-| `kit(zbraň?, { scope?, mod? })` | Pohybové vlastnosti výbavy. |
+| `kit(zbraň?, { scope?, mod? })` | Vlastnosti výbavy včetně počtu skoků (`jumps`) a zdraví (`health`). |
 | `step(walk, snímky, ...klávesy)` | Posune simulaci o `snímky × 1/120 s` s drženými klávesami, např. `'KeyW'`, `'Space'`, `'ShiftLeft'`. |
 | `jumpLeg(walk, z, na, kit?)` | Odehraje skok z jednoho prvku na druhý a vrátí, jestli hráč přistál. |
 | `barsOf(walk)`, `standAtBar(walk, hrazda, strana?)` | Hrazdy na mapě a postavení hráče pod ni. |

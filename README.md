@@ -23,7 +23,7 @@ Public maps of real parkour parks for the game Parkour & Fight. Each map is one 
 | PKGen Republic | London, UK | indoor Parkour Generations gym: plywood walls with red scaffolding, a scaffold cube and rings on black rubber | [`maps/londyn-pkgen-republic`](maps/londyn-pkgen-republic) |
 | The Monkey Vault | Toronto, Canada | indoor gym of about 930 m²: grey blocks and walls, rails and a turf strip under a steel truss roof | [`maps/toronto-monkey-vault`](maps/toronto-monkey-vault) |
 
-Outdoor maps of real places show the playground at its real size (1 : 1) and in its real orientation, in a park with lawn and trees. The numbered route uses only the real obstacles, there are no game towers. Every jump of the route is checked by the game's physics in the tests. Indoor halls are built from the operators' photos; their size and the positions of the obstacles are estimates, which each map's README says.
+Outdoor maps of real places show the playground at its real size (1 : 1) and in its real orientation, in a park with lawn and trees. Players choose their own route in free training. The tests still use an ordered list of real obstacles to check every jump with the game's physics. Indoor halls are built from the operators' photos; their size and the positions of the obstacles are estimates, which each map's README says.
 
 ## Atlas of parkour parks
 
