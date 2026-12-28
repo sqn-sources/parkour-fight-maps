@@ -1,0 +1,4 @@
+# Match generated SVG plans and Prettier output on every platform.
+maps/*/plan.svg text eol=lf
+*.ts text eol=lf
+*.mjs text eol=lf
