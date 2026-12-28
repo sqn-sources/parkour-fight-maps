@@ -1,0 +1,2 @@
+# Generated SVG plans are compared byte for byte with the generator output.
+maps/*/plan.svg text eol=lf
